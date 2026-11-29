@@ -35,6 +35,9 @@ spec:
               LLM_MODEL: deepseek-flash
               SURE_WRITES_ENABLED: "true"
               SURE_AUTO_APPLY_ENABLED: "true"
+              # JobRunr dashboard, on its own web server (see the route below)
+              QUARKUS_JOBRUNR_DASHBOARD_ENABLED: "true"
+              QUARKUS_JOBRUNR_DASHBOARD_PORT: &jobrunrPort 8000
               LITELLM_API_KEY:
                 valueFrom:
                   secretKeyRef:
@@ -113,7 +116,10 @@ spec:
         controller: *app
         ports:
           http:
+            primary: true
             port: *port
+          jobrunr:
+            port: *jobrunrPort
 
     route:
       app:
@@ -126,3 +132,51 @@ spec:
           - backendRefs:
               - name: *app
                 port: *port
+          # JobRunr dashboard. Its open-source web server has no context path:
+          # the pages live under /dashboard and call /api/* and /sse/* by
+          # absolute URL, so /jobrunr only redirects there and those exact
+          # prefixes go to the dashboard port. None overlaps the app's own
+          # /api/* resources (receipts, sure, matching, extraction, activity,
+          # status, v1); keep it that way when adding endpoints.
+          - matches:
+              - path:
+                  type: Exact
+                  value: /jobrunr
+              - path:
+                  type: Exact
+                  value: /jobrunr/
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  path:
+                    type: ReplaceFullPath
+                    replaceFullPath: /dashboard
+                  statusCode: 302
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /dashboard
+              - path:
+                  type: PathPrefix
+                  value: /sse
+              - path:
+                  type: PathPrefix
+                  value: /api/jobs
+              - path:
+                  type: PathPrefix
+                  value: /api/recurring-jobs
+              - path:
+                  type: PathPrefix
+                  value: /api/servers
+              - path:
+                  type: PathPrefix
+                  value: /api/problems
+              - path:
+                  type: PathPrefix
+                  value: /api/metadata
+              - path:
+                  type: PathPrefix
+                  value: /api/version
+            backendRefs:
+              - name: *app
+                port: *jobrunrPort
