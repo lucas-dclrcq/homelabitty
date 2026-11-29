@@ -160,7 +160,7 @@ spec:
           webui:
             image:
               repository: ghcr.io/nesquena/hermes-webui
-              tag: 0.52.745@sha256:bd1f172e3afccc144e6a97a32edd4f4c4dca64922cc24fbbd491949d8044cf21
+              tag: 0.52.763@sha256:37fae984f80f5c6aa04349c1a16df0cf14930dca9781763a6e13c598cf40b5b6
             env:
               TZ: Europe/Paris
               HERMES_API_URL: http://127.0.0.1:8642
