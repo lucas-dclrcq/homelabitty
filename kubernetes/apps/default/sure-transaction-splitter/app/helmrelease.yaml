@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/homelab/sure-transaction-splitter
-              tag: 0.2.0@sha256:834e63ea3afff8cd0a3376e425e552df3036cd10a970edfc9dbf436e2bcf360a
+              tag: 0.3.0@sha256:402796c8c6a84ed82a7d45615804b91f472213648c9a771391db22c52cefcfdd
 
             env:
               TZ: Europe/Paris
