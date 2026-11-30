@@ -83,9 +83,14 @@ spec:
           annotations:
             summary: |-
               The probe targeting {{ $labels.instance }} is currently having connectivity issues
+        # https://rook.hoohoot.xyz (the Ceph mgr dashboard) is excluded on purpose: it was
+        # disabled for the miroir migration (host port 7000 conflict) and its Probe deleted from
+        # kubernetes/apps/rook-ceph/rook-ceph/cluster, but the leftover VMProbe survives in the
+        # cluster because that Flux Kustomization is prune: false, so it keeps probing a gone
+        # endpoint. Drop this exclusion once the leftover Probe is gone and Rook is decommissioned.
         - alert: AppEndpointDown
           expr: |-
-            probe_success{service="app-endpoint"} == 0
+            probe_success{service="app-endpoint", job!="probe/rook-ceph/rook-ceph"} == 0
           for: 5m
           labels:
             severity: critical
