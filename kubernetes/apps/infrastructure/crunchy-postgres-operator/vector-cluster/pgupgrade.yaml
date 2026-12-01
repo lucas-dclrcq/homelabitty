@@ -1,0 +1,9 @@
+---
+apiVersion: postgres-operator.crunchydata.com/v1beta1
+kind: PGUpgrade
+metadata:
+  name: postgres-16-vector
+spec:
+  postgresClusterName: postgres-16-vector
+  fromPostgresVersion: 16
+  toPostgresVersion: 18
