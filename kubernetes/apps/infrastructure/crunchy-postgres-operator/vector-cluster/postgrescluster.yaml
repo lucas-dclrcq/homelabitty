@@ -41,7 +41,6 @@ spec:
         synchronous_commit: "on"
         parameters:
           max_connections: 500
-          shared_preload_libraries: "vchord.so"
         pg_hba:
           - hostnossl all all 10.69.0.0/16 md5
           - hostssl all all all md5
