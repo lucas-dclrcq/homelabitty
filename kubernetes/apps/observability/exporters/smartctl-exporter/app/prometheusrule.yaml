@@ -10,10 +10,21 @@ spec:
       rules:
         - alert: SmartDeviceHighTemperature
           annotations:
-            summary: Mounted drive {{ $labels.device }} on device {{ $labels.instance }}
-              has a temperature higher than 65°C.
-          expr: smartctl_device_temperature{temperature_type="current"} > 65
+            summary: Mounted drive {{ $labels.device }} on node {{ $labels.instance }}
+              has been above 72°C for 15 minutes.
+          expr: smartctl_device_temperature{temperature_type="current"} > 72
           for: 15m
+          labels:
+            severity: warning
+        # Fixed thresholds instead of op_limit_max/critical_limit_max: only a few
+        # devices export those temperature types, a device-relative expression
+        # would silently drop coverage for the rest.
+        - alert: SmartDeviceCriticalTemperature
+          annotations:
+            summary: Mounted drive {{ $labels.device }} on node {{ $labels.instance }}
+              has been above 80°C for 5 minutes, close to its firmware operating limit.
+          expr: smartctl_device_temperature{temperature_type="current"} > 80
+          for: 5m
           labels:
             severity: critical
         - alert: SmartDeviceTestFailed
