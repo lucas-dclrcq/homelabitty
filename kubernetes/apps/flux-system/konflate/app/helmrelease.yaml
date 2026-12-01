@@ -11,6 +11,7 @@ spec:
   values:
     config:
       repo: github://lucas-dclrcq/homelabitty
+      maxDiffConcurrency: 2
       statusChecks: true
       prComments: true
       publicUrl: "https://konflate.hoohoot.org"
@@ -33,5 +34,6 @@ spec:
     resources:
       requests:
         cpu: 50m
+        memory: 512Mi
       limits:
-        memory: 2Gi
+        memory: 4Gi
