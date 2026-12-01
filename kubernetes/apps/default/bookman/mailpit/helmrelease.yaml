@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: axllent/mailpit
-              tag: v1.34.0
+              tag: v1.34.1
             env:
               TZ: Europe/Paris
               MP_DISABLE_VERSION_CHECK: "true"
