@@ -26,7 +26,7 @@ spec:
         - "konflate.hoohoot.org"
     persistence:
       enabled: true
-      size: 5Gi
+      size: 20Gi
     monitoring:
       serviceMonitor:
         enabled: true
