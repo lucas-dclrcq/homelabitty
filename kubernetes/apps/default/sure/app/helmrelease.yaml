@@ -18,7 +18,7 @@ spec:
           migration:
             image: &image
               repository: ghcr.io/we-promise/sure
-              tag: 0.7.6-hotfix.1@sha256:002cde609f3af4b69ba2564c2482f3996e1fe29092dd169962b9b6ed943fcb10
+              tag: 0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913
             command: ["bash", "-lc"]
             args: ["DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rake db:prepare"]
             env: &env
