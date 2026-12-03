@@ -79,7 +79,7 @@ spec:
 
     defaultPodOptions:
       labels:
-        ingress.home.arpa/gateway-external: allow
+        ingress.home.arpa/gateway-internal: allow
         ingress.home.arpa/prometheus: allow
         egress.home.arpa/internet: allow
       annotations:
@@ -108,9 +108,9 @@ spec:
     route:
       app:
         hostnames:
-          - "{{ .Release.Name }}.hoohoot.org"
+          - "{{ .Release.Name }}.hoohoot.xyz"
         parentRefs:
-          - name: external
+          - name: internal
             namespace: network
 
         rules:
