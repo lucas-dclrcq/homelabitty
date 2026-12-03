@@ -3,6 +3,8 @@ web:
   authentication:
     api_keys:
       lidarr:
+        key: "{{ .LIDARR_API_KEY }}"
+        role: readwrite
         cidr: 10.69.0.0/16,10.96.0.0/16
 directories:
   downloads: "/media/Downloads/nicotine/complete"
