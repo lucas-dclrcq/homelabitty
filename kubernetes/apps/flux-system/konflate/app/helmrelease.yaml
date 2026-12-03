@@ -15,6 +15,7 @@ spec:
       prComments: true
       publicUrl: "https://konflate.hoohoot.org"
       mergeCommand: "gh pr merge {{ .Number }} --repo {{ .Repo }} --rebase --admin"
+      maxDiffConcurrency: 2
     secret:
       existingSecret: konflate-secret
     httpRoute:
@@ -26,12 +27,20 @@ spec:
         - "konflate.hoohoot.org"
     persistence:
       enabled: true
-      size: 5Gi
+      size: 20Gi
     monitoring:
       serviceMonitor:
         enabled: true
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: http
+      initialDelaySeconds: 10
+      periodSeconds: 20
+      timeoutSeconds: 5
+      failureThreshold: 6
     resources:
       requests:
         cpu: 50m
       limits:
-        memory: 2Gi
+        memory: 4Gi
