@@ -10,6 +10,7 @@ resources:
   - ./forgejo/ks.yaml
   - ./forgejo-runner/ks.yaml
   - ./harbor/ks.yaml
+  - ./kritika/ks.yaml
   - ./pacman/ks.yaml
   - ./renovate-operator/ks.yaml
   - ./semaphore/ks.yaml

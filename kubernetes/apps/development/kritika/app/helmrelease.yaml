@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app kritika
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  values:
+    replicas: 2
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
+    podLabels:
+      ingress.home.arpa/gateway-external: allow
+      ingress.home.arpa/prometheus: allow
+      egress.home.arpa/postgres: allow
+      egress.home.arpa/internet-https: allow
+      egress.home.arpa/apiserver: allow
+    config:
+      webUrl: https://{{ .Release.Name }}.hoohoot.org
+      auth:
+        admin:
+          password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
+      review:
+        model: litellm/deepseek-flash
+        approve: false
+      apps:
+        github:
+          accounts: [lucas-dclrcq]
+          clientId: { env: KRITIKA_GITHUB_CLIENT_ID }
+          privateKey: { env: KRITIKA_GITHUB_PRIVATE_KEY }
+          webhookSecret: { env: KRITIKA_GITHUB_WEBHOOK_SECRET }
+      providers:
+        litellm:
+          type: openai
+          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+          apiKey: { env: KRITIKA_LITELLM_API_KEY }
+      egress:
+        allow: ["*"]
+        deny: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, "*.internal", "*.lan"]
+      trigger:
+        exclude:
+          - { name: forks, expr: pr.fork }
+    env:
+      KRITIKA_LITELLM_API_KEY:
+        valueFrom:
+          secretKeyRef:
+            name: kritika-litellm
+            key: key
+    envFrom:
+      - secretRef:
+          name: kritika-secret
+    database:
+      app:
+        existingSecret: kritika-db-app
+        role: kritika-app
+      owner:
+        existingSecret: kritika-db-owner
+    gatewayCache:
+      enabled: true
+      storage:
+        type: s3
+        endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+        region: us-east-1
+        bucket: kritika-cache
+        existingSecret: kritika-cache
+    runner:
+      podTemplate:
+        spec:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: external
+          namespace: network
+      hostnames:
+        - "{{ .Release.Name }}.hoohoot.org"
+    monitoring:
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            grafana.internal/instance: grafana
+      prometheusRule:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+    networkPolicy:
+      type: cilium
+      postgres:
+        namespace: infrastructure
+        podSelector:
+          postgres-operator.crunchydata.com/cluster: postgres-16-vector
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
