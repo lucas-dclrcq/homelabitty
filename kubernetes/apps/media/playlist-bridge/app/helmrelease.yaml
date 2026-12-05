@@ -2,7 +2,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app cadence-bridge
+  name: &app playlist-bridge
 spec:
   interval: 1h
   chartRef:
@@ -24,34 +24,34 @@ spec:
     defaultPodOptions:
       labels:
         ingress.home.arpa/gateway-external: allow
+        egress.home.arpa/kubedns: allow
         egress.home.arpa/internet: allow
         egress.home.arpa/navidrome: allow
         egress.home.arpa/lidarr: allow
+        egress.home.arpa/postgres: allow
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: RuntimeDefault }
 
     controllers:
-      cadence-bridge:
+      playlist-bridge:
         annotations:
           reloader.stakater.com/auto: "true"
+        replicas: 1
         strategy: Recreate
 
         containers:
           app:
             image:
-              repository: ghcr.io/sergejomon/cadence-bridge
+              repository: ghcr.io/sergejomon/playlist-bridge
               tag: 0.1.0
 
             env:
               TZ: Europe/Paris
-              BRIDGE_DATA_DIR: /data
-              BRIDGE_LISTEN: "0.0.0.0:8080"
-              BRIDGE_PUBLIC_URL: https://cadence.hoohoot.org
+              BRIDGE_PUBLIC_URL: https://playlist-bridge.hoohoot.org
+              BRIDGE_API_URL: https://playlist-bridge-api.hoohoot.org
               BRIDGE_TRUSTED_PROXIES: 10.69.0.0/16
               LIDARR_URL: http://lidarr.downloads.svc.cluster.local:8686
               LIDARR_PUBLIC_URL: https://lidarr.hoohoot.org
@@ -63,7 +63,7 @@ spec:
 
             envFrom:
               - secretRef:
-                  name: cadence-bridge-secret
+                  name: playlist-bridge-secret
 
             securityContext:
               allowPrivilegeEscalation: false
@@ -72,10 +72,10 @@ spec:
 
             resources:
               requests:
-                memory: 64Mi
+                memory: 256Mi
                 cpu: 20m
               limits:
-                memory: 512Mi
+                memory: 768Mi
 
             probes:
               liveness: &probes
@@ -83,13 +83,29 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /api/bridge/health
+                    path: /
                     port: &port 8080
+                    httpHeaders:
+                      - name: Host
+                        value: playlist-bridge.hoohoot.org
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1
                   failureThreshold: 3
               readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                    httpHeaders:
+                      - name: Host
+                        value: playlist-bridge.hoohoot.org
+                  periodSeconds: 5
+                  timeoutSeconds: 1
+                  failureThreshold: 36
 
     service:
       app:
@@ -98,25 +114,8 @@ spec:
           http:
             port: *port
 
-    route:
-      app:
-        annotations:
-          homelab-manager.hoohoot.org/enabled: "true"
-          homelab-manager.hoohoot.org/category: "Musique"
-          homelab-manager.hoohoot.org/description: "Import de playlists"
-        hostnames:
-          - "cadence.hoohoot.org"
-        parentRefs:
-          - name: external
-            namespace: network
-
-        rules:
-          - backendRefs:
-              - name: *app
-                port: *port
-
     persistence:
-      data:
-        existingClaim: *app
+      tmp:
+        type: emptyDir
         globalMounts:
-          - path: /data
+          - path: /tmp

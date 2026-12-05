@@ -2,7 +2,7 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: cadence-bridge-forward-auth
+  name: playlist-bridge-forward-auth
 spec:
   extAuth:
     failOpen: false
@@ -24,8 +24,7 @@ spec:
         - X-authentik-email
         - X-authentik-name
         - X-authentik-uid
-        - authorization
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: cadence-bridge
+      name: playlist-bridge

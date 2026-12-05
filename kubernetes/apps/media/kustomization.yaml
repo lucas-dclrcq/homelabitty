@@ -16,4 +16,4 @@ resources:
   - ./nana/ks.yaml
   - ./silo/ks.yaml
   - ./tdarr/ks.yaml
-  - ./cadence-bridge/ks.yaml
+  - ./playlist-bridge/ks.yaml

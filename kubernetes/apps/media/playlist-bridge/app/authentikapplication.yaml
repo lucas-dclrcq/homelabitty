@@ -2,11 +2,11 @@
 apiVersion: authentik.starry.blue/v1alpha1
 kind: AuthentikApplication
 metadata:
-  name: cadence-bridge
+  name: playlist-bridge
 spec:
-  slug: cadence-bridge
-  name: Cadence
-  launchURL: https://cadence.hoohoot.org
+  slug: playlist-bridge
+  name: Playlist Bridge
+  launchURL: https://playlist-bridge.hoohoot.org
   group: Media
   adopt: IfMatch
   provider:
@@ -19,7 +19,7 @@ spec:
         slug: default-provider-invalidation-flow
     proxy:
       forwardAuthSingle:
-        externalHost: https://cadence.hoohoot.org
+        externalHost: https://playlist-bridge.hoohoot.org
       interceptHeaderAuth: true
       accessTokenValidity: hours=24
       refreshTokenValidity: days=30
