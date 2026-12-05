@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lucas-dclrcq/homelab-docs
-              tag: sha-578463e
+              tag: sha-37c9dbc
               pullPolicy: Always
             env:
               TZ: Europe/Paris
