@@ -55,6 +55,9 @@ spec:
               BRIDGE_TRUSTED_PROXIES: 10.69.0.0/16
               LIDARR_URL: http://lidarr.downloads.svc.cluster.local:8686
               LIDARR_PUBLIC_URL: https://lidarr.hoohoot.org
+              LIDARR_ROOT_FOLDER: /media/Music
+              LIDARR_QUALITY_PROFILE: Lossless
+              LIDARR_METADATA_PROFILE: Standard
               NAVIDROME_URL: http://navidrome.media.svc.cluster.local:8080
               NAVIDROME_USER_HEADER: x-authentik-username
 
