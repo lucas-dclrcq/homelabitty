@@ -55,27 +55,27 @@ flowchart TB
 
 ## Components
 
-| Component                | Role                                                                     | Endpoint                      |
-| ------------------------ | ------------------------------------------------------------------------ | ----------------------------- |
-| `vmagent`                | Scrapes metrics (kubelet, node-exporter, kube-state-metrics, etcd, apps) | —                             |
-| `vmsingle`               | VictoriaMetrics metric storage (30d retention)                           | `victoriametrics.hoohoot.xyz` |
-| `vmalert`                | Evaluates alerting and recording rules                                   | —                             |
-| `alertmanager`           | Alert routing                                                            | `alertmanager.hoohoot.xyz`    |
-| `vtsingle`               | Trace ingestion (OTLP gRPC 4317, VictoriaTraces)                         | —                             |
-| `victoria-logs`          | Log storage (7d retention)                                               | `vlogs.hoohoot.xyz`           |
-| `vector-agent`           | Node DaemonSet: tails pod logs, forwards them to the aggregator          | —                             |
-| `vector-aggregator`      | Reshapes pod + host logs and writes them to VictoriaLogs                 | `vector-ingest.hoohoot.xyz`   |
-| `grafana`                | Dashboards + datasources (Prometheus, Alertmanager, VictoriaLogs, Tempo) | `grafana.hoohoot.org`         |
-| `karma`                  | Alert dashboard (reads Alertmanager)                                     | `karma.hoohoot.xyz`           |
-| `kromgo`                 | Cluster status badges (reads VictoriaMetrics)                            | `kromgo.hoohoot.org`          |
-| `blackbox-exporter`      | External HTTP/TCP probes (`lan` and `vpn`)                               | —                             |
-| `snmp-exporter`          | Network device metrics via SNMP                                          | —                             |
-| `smartctl-exporter`      | Disk S.M.A.R.T. metrics                                                  | —                             |
-| `prometheus-pushgateway` | Receives pushed metrics                                                  | —                             |
-| `prometheus-crds`        | Prometheus CRDs (ServiceMonitor, PodMonitor, Probe…)                     | —                             |
-| `silence-operator`       | Declarative Alertmanager silences (Ceph, NFS, TrueNAS…)                  | —                             |
-| `keda`                   | Event-driven autoscaling                                                 | —                             |
-| `umami`                  | Web analytics                                                            | `umami.hoohoot.org`           |
+| Component                | Role                                                                             | Endpoint                      |
+| ------------------------ | -------------------------------------------------------------------------------- | ----------------------------- |
+| `vmagent`                | Scrapes metrics (kubelet, node-exporter, kube-state-metrics, etcd, apps)         | —                             |
+| `vmsingle`               | VictoriaMetrics metric storage (30d retention)                                   | `victoriametrics.hoohoot.xyz` |
+| `vmalert`                | Evaluates alerting and recording rules                                           | —                             |
+| `alertmanager`           | Alert routing                                                                    | `alertmanager.hoohoot.xyz`    |
+| `vtsingle`               | Trace ingestion (OTLP gRPC 4317, VictoriaTraces)                                 | —                             |
+| `victoria-logs`          | Log storage (7d retention)                                                       | `vlogs.hoohoot.xyz`           |
+| `vector-agent`           | Node DaemonSet: tails pod logs, forwards them to the aggregator                  | —                             |
+| `vector-aggregator`      | Reshapes pod + host logs and writes them to VictoriaLogs                         | `vector-ingest.hoohoot.xyz`   |
+| `grafana`                | Dashboards + datasources (Prometheus, Alertmanager, VictoriaLogs, Tempo, Jaeger) | `grafana.hoohoot.org`         |
+| `karma`                  | Alert dashboard (reads Alertmanager)                                             | `karma.hoohoot.xyz`           |
+| `kromgo`                 | Cluster status badges (reads VictoriaMetrics)                                    | `kromgo.hoohoot.org`          |
+| `blackbox-exporter`      | External HTTP/TCP probes (`lan` and `vpn`)                                       | —                             |
+| `snmp-exporter`          | Network device metrics via SNMP                                                  | —                             |
+| `smartctl-exporter`      | Disk S.M.A.R.T. metrics                                                          | —                             |
+| `prometheus-pushgateway` | Receives pushed metrics                                                          | —                             |
+| `prometheus-crds`        | Prometheus CRDs (ServiceMonitor, PodMonitor, Probe…)                             | —                             |
+| `silence-operator`       | Declarative Alertmanager silences (Ceph, NFS, TrueNAS…)                          | —                             |
+| `keda`                   | Event-driven autoscaling                                                         | —                             |
+| `umami`                  | Web analytics                                                                    | `umami.hoohoot.org`           |
 
 ## Notes
 

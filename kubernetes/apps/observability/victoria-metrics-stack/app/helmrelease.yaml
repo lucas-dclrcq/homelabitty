@@ -162,6 +162,8 @@ spec:
           labels:
             ingress.home.arpa/prometheus: allow
         retentionPeriod: "24h"
+        extraArgs:
+          servicegraph.enableTask: "true"
         grpcSpec:
           listenPort: 4317
         storage:

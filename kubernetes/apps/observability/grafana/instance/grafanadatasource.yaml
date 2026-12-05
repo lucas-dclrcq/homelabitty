@@ -66,12 +66,12 @@ spec:
     access: proxy
     jsonData:
       tracesToLogsV2:
-        datasourceUid: 'victoria-logs'
+        datasourceUid: "victoria-logs"
         tags:
-          - 'job'
-          - 'instance'
-          - 'pod'
-          - 'namespace'
+          - "job"
+          - "instance"
+          - "pod"
+          - "namespace"
         filterByTraceID: true
         filterBySpanID: true
         customQuery: true
@@ -80,10 +80,39 @@ spec:
       search:
         hide: false
       lokiSearch:
-        datasourceUid: 'victoria-logs'
+        datasourceUid: "victoria-logs"
       traceQuery:
         timeShiftEnabled: true
       spanBar:
-        type: 'Tag'
-        tag: 'http.path'
+        type: "Tag"
+        tag: "http.path"
     url: http://vtsingle-vmks.observability.svc.cluster.local:10428/select/tempo
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadatasource_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: jaeger
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  datasource:
+    type: jaeger
+    name: jaeger
+    uid: jaeger
+    access: proxy
+    jsonData:
+      nodeGraph:
+        enabled: true
+      tracesToLogsV2:
+        datasourceUid: "victoria-logs"
+        tags:
+          - "job"
+          - "instance"
+          - "pod"
+          - "namespace"
+        filterByTraceID: true
+        filterBySpanID: true
+        customQuery: true
+    url: http://vtsingle-vmks.observability.svc.cluster.local:10428/select/jaeger
