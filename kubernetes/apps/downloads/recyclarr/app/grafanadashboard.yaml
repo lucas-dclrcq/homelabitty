@@ -347,7 +347,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "sum(increase(http_client_request_duration_seconds_count{job=\"recyclarr\",http_response_status_code!~\"2..|3..\"}[$__range])) or vector(0)",
+              "expr": "sum(increase(http_client_request_duration_seconds_count{job=\"recyclarr\",server_address!~\"vtsingle.*\",http_response_status_code!~\"2..|3..\"}[$__range])) or vector(0)",
               "legendFormat": "",
               "refId": "A",
               "instant": true
@@ -518,7 +518,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "sum by (server_address) (increase(http_client_request_duration_seconds_count{job=\"recyclarr\"}[$__interval]))",
+              "expr": "sum by (server_address) (increase(http_client_request_duration_seconds_count{job=\"recyclarr\",server_address!~\"vtsingle.*\"}[$__interval]))",
               "legendFormat": "{{server_address}}",
               "refId": "A"
             }
@@ -568,7 +568,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "sum by (server_address, http_response_status_code) (increase(http_client_request_duration_seconds_count{job=\"recyclarr\"}[$__interval]))",
+              "expr": "sum by (server_address, http_response_status_code) (increase(http_client_request_duration_seconds_count{job=\"recyclarr\",server_address!~\"vtsingle.*\"}[$__interval]))",
               "legendFormat": "{{server_address}} {{http_response_status_code}}",
               "refId": "A"
             }
@@ -614,7 +614,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "histogram_quantile(0.95, sum by (le, server_address) (increase(http_client_request_duration_seconds_bucket{job=\"recyclarr\"}[$__interval])))",
+              "expr": "histogram_quantile(0.95, sum by (le, server_address) (increase(http_client_request_duration_seconds_bucket{job=\"recyclarr\",server_address!~\"vtsingle.*\"}[$__interval])))",
               "legendFormat": "{{server_address}}",
               "refId": "A"
             }
@@ -660,7 +660,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "sum by (server_address, http_connection_state) (http_client_open_connections{job=\"recyclarr\"})",
+              "expr": "sum by (server_address, http_connection_state) (http_client_open_connections{job=\"recyclarr\",server_address!~\"vtsingle.*\"})",
               "legendFormat": "{{server_address}} ({{http_connection_state}})",
               "refId": "A"
             }
