@@ -8,6 +8,14 @@
 # The Job spec is immutable in Kubernetes. Changing it (or deleting it to
 # rebuild the basemap) means removing the object and letting Flux recreate it:
 #   kubectl -n default delete job bookman-basemap
+#
+# The image tag below is pinned on purpose and excluded from Renovate: the
+# completed Job keeps the tag it was created with, so any bump makes each
+# reconcile fail on the immutable pod template. See the packageRule in
+# kubernetes/apps/development/renovate-operator/renovatejob/renovatejob.yaml.
+# Bump it only by hand, following the delete procedure above while
+# `bookman-martin` does not hold the ReadWriteOnce claim, otherwise the new pod
+# can hit a multi-attach error.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -32,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: basemap
-          image: docker.io/library/alpine:3.25
+          image: docker.io/library/alpine:3.22
           command:
             - /bin/sh
             - /scripts/basemap.sh

@@ -33,4 +33,19 @@ spec:
             allowInternal: true,
           },
         ],
+        packageRules: [
+          {
+            // A completed Job's pod template is immutable: bumping the image tag
+            // of a one-shot Job makes every Flux reconcile of its Kustomization
+            // fail with `spec.template: field is immutable`, which in turn floods
+            // the alerting pipeline. Bump
+            // kubernetes/apps/default/bookman/basemap/job.yaml by hand, following
+            // the delete procedure written in that file.
+            description: "Pin bookman-basemap one-shot Job image: completed Job pod templates are immutable, bump only with the manual delete procedure",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["docker.io/library/alpine"],
+            matchFileNames: ["kubernetes/apps/default/bookman/basemap/**"],
+            enabled: false,
+          },
+        ],
       };
