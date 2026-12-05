@@ -1,0 +1,119 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cadence-bridge
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  maxHistory: 3
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    defaultPodOptions:
+      labels:
+        ingress.home.arpa/gateway-external: allow
+        egress.home.arpa/internet: allow
+        egress.home.arpa/navidrome: allow
+        egress.home.arpa/lidarr: allow
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      cadence-bridge:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/sergejomon/cadence-bridge
+              tag: 0.1.0
+
+            env:
+              TZ: Europe/Paris
+              BRIDGE_DATA_DIR: /data
+              BRIDGE_LISTEN: "0.0.0.0:8080"
+              BRIDGE_PUBLIC_URL: https://cadence.hoohoot.org
+              BRIDGE_TRUSTED_PROXIES: 10.69.0.0/16
+              LIDARR_URL: http://lidarr.downloads.svc.cluster.local:8686
+              LIDARR_PUBLIC_URL: https://lidarr.hoohoot.org
+              NAVIDROME_URL: http://navidrome.media.svc.cluster.local:8080
+              NAVIDROME_USER_HEADER: x-authentik-username
+
+            envFrom:
+              - secretRef:
+                  name: cadence-bridge-secret
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+            resources:
+              requests:
+                memory: 64Mi
+                cpu: 20m
+              limits:
+                memory: 512Mi
+
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/bridge/health
+                    port: &port 8080
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    route:
+      app:
+        annotations:
+          homelab-manager.hoohoot.org/enabled: "true"
+          homelab-manager.hoohoot.org/category: "Musique"
+          homelab-manager.hoohoot.org/description: "Import de playlists"
+        hostnames:
+          - "cadence.hoohoot.org"
+        parentRefs:
+          - name: external
+            namespace: network
+
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port
+
+    persistence:
+      data:
+        existingClaim: *app
+        globalMounts:
+          - path: /data
