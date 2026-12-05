@@ -1,0 +1,61 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cadence-bridge-header-guard
+spec:
+  hostnames:
+    - "cadence.hoohoot.org"
+  parentRefs:
+    - name: external
+      namespace: network
+  rules:
+    - matches:
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-username
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-uid
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-groups
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-entitlements
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-email
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-name
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-jwt
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-meta-jwks
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-meta-outpost
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-meta-provider
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-meta-app
+              value: ".*"
+        - headers:
+            - type: RegularExpression
+              name: x-authentik-meta-version
+              value: ".*"
