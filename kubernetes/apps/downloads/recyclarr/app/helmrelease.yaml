@@ -29,18 +29,24 @@ spec:
     env:
       - name: TZ
         value: Europe/Paris
+      - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://vtsingle-vmks.observability.svc.cluster.local:4317
     envFrom:
       - secretRef:
           name: recyclarr-secret
     persistence:
       state:
         existingClaim: recyclarr
+    serviceMonitor:
+      enabled: true
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     podLabels:
       egress.home.arpa/internet: allow
       egress.home.arpa/sonarr: allow
       egress.home.arpa/radarr: allow
+      egress.home.arpa/tracing: allow
+      ingress.home.arpa/prometheus: allow
     podSecurityContext:
       runAsNonRoot: true
       runAsUser: 1026
