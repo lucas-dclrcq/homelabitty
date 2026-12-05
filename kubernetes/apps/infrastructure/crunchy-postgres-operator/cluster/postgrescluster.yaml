@@ -306,6 +306,11 @@ spec:
         - "kubitus"
       password:
         type: AlphaNumeric
+    - name: "playlistbridge"
+      databases:
+        - "playlistbridge"
+      password:
+        type: AlphaNumeric
   backups:
     pgbackrest:
       configuration:

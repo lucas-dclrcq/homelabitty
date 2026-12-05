@@ -1,0 +1,121 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app playlist-bridge
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  maxHistory: 3
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    defaultPodOptions:
+      labels:
+        ingress.home.arpa/gateway-external: allow
+        egress.home.arpa/kubedns: allow
+        egress.home.arpa/internet: allow
+        egress.home.arpa/navidrome: allow
+        egress.home.arpa/lidarr: allow
+        egress.home.arpa/postgres: allow
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+
+    controllers:
+      playlist-bridge:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        replicas: 1
+        strategy: Recreate
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/sergejomon/playlist-bridge
+              tag: 0.1.0
+
+            env:
+              TZ: Europe/Paris
+              BRIDGE_PUBLIC_URL: https://playlist-bridge.hoohoot.org
+              BRIDGE_API_URL: https://playlist-bridge-api.hoohoot.org
+              BRIDGE_TRUSTED_PROXIES: 10.69.0.0/16
+              LIDARR_URL: http://lidarr.downloads.svc.cluster.local:8686
+              LIDARR_PUBLIC_URL: https://lidarr.hoohoot.org
+              LIDARR_ROOT_FOLDER: /media/Music
+              LIDARR_QUALITY_PROFILE: Lossless
+              LIDARR_METADATA_PROFILE: Standard
+              NAVIDROME_URL: http://navidrome.media.svc.cluster.local:8080
+              NAVIDROME_USER_HEADER: x-authentik-username
+
+            envFrom:
+              - secretRef:
+                  name: playlist-bridge-secret
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+            resources:
+              requests:
+                memory: 256Mi
+                cpu: 20m
+              limits:
+                memory: 768Mi
+
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 8080
+                    httpHeaders:
+                      - name: Host
+                        value: playlist-bridge.hoohoot.org
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                    httpHeaders:
+                      - name: Host
+                        value: playlist-bridge.hoohoot.org
+                  periodSeconds: 5
+                  timeoutSeconds: 1
+                  failureThreshold: 36
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
