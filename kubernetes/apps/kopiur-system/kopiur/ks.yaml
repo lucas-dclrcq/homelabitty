@@ -10,6 +10,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../components/security-policy/forward-auth
   path: ./kubernetes/apps/kopiur-system/kopiur
   prune: true
   sourceRef:
@@ -18,6 +20,9 @@ spec:
     namespace: flux-system
   wait: false
   interval: 1h
+  postBuild:
+    substitute:
+      APP: *app
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

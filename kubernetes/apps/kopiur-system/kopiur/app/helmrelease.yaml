@@ -36,8 +36,9 @@ spec:
     ui:
       enabled: true
       auth:
-        # No authenticating proxy in front: every request runs as this fixed
-        # identity, bound to kopiur-ui-user in clusterrolebinding.yaml
+        # Authentik forward-auth (Hoohoot Admins only) gates the route; every
+        # authenticated request runs as this fixed identity, bound to
+        # kopiur-ui-user in clusterrolebinding.yaml
         anonymous:
           enabled: true
           user: kopiur-ui-anonymous
