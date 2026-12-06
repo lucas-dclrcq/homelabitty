@@ -5,15 +5,7 @@ kind: CiliumNetworkPolicy
 metadata:
   name: searxng
 spec:
-  description: "SearXNG: in-cluster web search for the Hermes agent"
+  description: "SearXNG: in-cluster web search, no in-cluster consumer allowed"
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: searxng
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: hermes
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP

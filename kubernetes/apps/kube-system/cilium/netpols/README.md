@@ -97,7 +97,7 @@ a pod carrying the label.
 
 It is opt-in rather than cluster-wide so only the pods that need FQDN policies
 pay the proxy's userspace hop — and so only their DNS resolution depends on the
-local Cilium agent being up. Carriers today: `ai/hermes`.
+local Cilium agent being up. Carriers today: `ai/kubitus`.
 
 ### The namespaces still exempt
 
