@@ -1,0 +1,12 @@
+---
+area/bootstrap:
+  - bootstrap/**
+area/forgejo:
+  - .forgejo/**
+area/kubernetes:
+  - kubernetes/**
+area/renovate:
+  - .renovate/**
+  - .renovaterc.json5
+area/talos:
+  - talos/**

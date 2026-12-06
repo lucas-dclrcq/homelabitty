@@ -1,0 +1,57 @@
+---
+name: Labeler
+
+on:
+  pull_request_target:
+    branches: ["main"]
+    types: [opened, reopened, synchronize]
+
+jobs:
+  labeler:
+    name: Labeler
+    runs-on: ubuntu-latest
+    env:
+      API: http://forgejo-http.development.svc.cluster.local:3000/api/v1/repos/${{ github.repository }}
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Label pull request
+        shell: bash
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" "$@"; }
+
+          api "${API}/raw/.forgejo/labeler.yaml?ref=${BASE_SHA}" | yq -o=json > labeler.json
+
+          files=()
+          page=1
+          while :; do
+            mapfile -t batch < <(api "${API}/pulls/${PR}/files?limit=50&page=${page}" | jq -r '.[].filename')
+            [[ ${#batch[@]} -eq 0 ]] && break
+            files+=("${batch[@]}")
+            page=$((page + 1))
+          done
+
+          wanted=()
+          while IFS= read -r label; do
+            while IFS= read -r glob; do
+              for f in "${files[@]}"; do
+                # shellcheck disable=SC2053
+                if [[ "${f}" == ${glob} ]]; then
+                  wanted+=("${label}")
+                  continue 3
+                fi
+              done
+            done < <(jq -r --arg l "${label}" '.[$l][]' labeler.json)
+          done < <(jq -r 'keys[]' labeler.json)
+
+          if [[ ${#wanted[@]} -eq 0 ]]; then
+            echo "No matching labels"
+            exit 0
+          fi
+
+          ids=$(api "${API}/labels?limit=100" \
+            | jq -c --args '[.[] | select(.name as $n | $ARGS.positional | index($n)) | .id]' "${wanted[@]}")
+          echo "Adding labels: ${wanted[*]}"
+          api -X POST "${API}/issues/${PR}/labels" -d "{\"labels\": ${ids}}" > /dev/null

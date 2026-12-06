@@ -1,0 +1,47 @@
+---
+name: Label Sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths: [".forgejo/labels.yaml"]
+
+jobs:
+  label-sync:
+    name: Label Sync
+    runs-on: ubuntu-latest
+    env:
+      API: http://forgejo-http.development.svc.cluster.local:3000/api/v1/repos/${{ github.repository }}
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REF: ${{ github.sha }}
+    steps:
+      - name: Sync labels
+        shell: bash
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" "$@"; }
+
+          api "${API}/raw/.forgejo/labels.yaml?ref=${REF}" \
+            | yq -o=json '[.[] | {"name": .name, "color": (.color | downcase | sub("^#"; "")), "description": (.description // "")}]' \
+            > desired.json
+          api "${API}/labels?limit=100" \
+            | jq '[.[] | {id, name, color: (.color | ascii_downcase | sub("^#"; "")), description}]' > current.json
+
+          while IFS= read -r label; do
+            name=$(jq -r '.name' <<< "${label}")
+            body=$(jq -c '{name, color: ("#" + .color), description}' <<< "${label}")
+            current=$(jq -c --arg n "${name}" '.[] | select(.name == $n)' current.json)
+            if [[ -z "${current}" ]]; then
+              echo "Creating ${name}"
+              api -X POST "${API}/labels" -d "${body}" > /dev/null
+            elif [[ $(jq -c '{name, color, description}' <<< "${current}") != $(jq -c '{name, color, description}' <<< "${label}") ]]; then
+              echo "Updating ${name}"
+              api -X PATCH "${API}/labels/$(jq -r '.id' <<< "${current}")" -d "${body}" > /dev/null
+            fi
+          done < <(jq -c '.[]' desired.json)
+
+          while IFS= read -r stale; do
+            echo "Deleting $(jq -r '.name' <<< "${stale}")"
+            api -X DELETE "${API}/labels/$(jq -r '.id' <<< "${stale}")" > /dev/null
+          done < <(jq -c --slurpfile d desired.json '.[] | select(.name as $n | $d[0] | map(.name) | index($n) | not)' current.json)
