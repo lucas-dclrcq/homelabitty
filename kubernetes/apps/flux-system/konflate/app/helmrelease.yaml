@@ -11,6 +11,7 @@ spec:
   values:
     config:
       repo: forgejo://git.hoohoot.org/hoohoot/homelabitty
+      clusterPath: kubernetes/flux
       statusChecks: true
       prComments: true
       publicUrl: "https://konflate.hoohoot.org"
