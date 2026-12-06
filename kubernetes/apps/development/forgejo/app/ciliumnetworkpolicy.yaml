@@ -26,7 +26,7 @@ kind: CiliumNetworkPolicy
 metadata:
   name: forgejo-flux
 spec:
-  description: "Flux pulls the gitops repo over in-cluster SSH (forgejo-ssh.development.svc:22 -> 2222), and Forgejo push webhooks reach the Flux receiver (webhook-receiver.flux-system.svc:80 -> 9292)"
+  description: "Flux pulls the gitops repo over SSH on the forgejo-ssh LoadBalancer (git.hoohoot.org pinned to 192.168.42.50 on source-controller, 22 -> 2222), and Forgejo push webhooks reach the Flux receiver (webhook-receiver.flux-system.svc:80 -> 9292)"
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: forgejo

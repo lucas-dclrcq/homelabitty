@@ -82,6 +82,22 @@ spec:
       target:
         kind: Deployment
         name: (kustomize-controller|helm-controller|source-controller)
+    # Pin git.hoohoot.org to the forgejo-ssh LoadBalancer so the cluster source skips the gateway
+    - patch: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: not-used
+        spec:
+          template:
+            spec:
+              hostAliases:
+                - ip: "192.168.42.50"
+                  hostnames:
+                    - git.hoohoot.org
+      target:
+        kind: Deployment
+        name: source-controller
     # Enable Helm near OOM detection
     # https://fluxcd.io/flux/cheatsheets/bootstrap/#enable-helm-near-oom-detection
     - patch: |

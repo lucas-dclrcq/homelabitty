@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GitOps homelab repository managing a Talos Linux Kubernetes cluster ("hoohoot") via Flux CD. All changes are deployed by pushing to `main` — Flux reconciles the Git state to the cluster.
 
-The source of truth is `hoohoot/homelabitty` on the in-cluster Forgejo (`git.hoohoot.org`); Flux pulls it over the in-cluster SSH service with a read-only deploy key. `github.com/lucas-dclrcq/homelabitty` is a push mirror fed by Forgejo, used by Flux only at bootstrap or break-glass (`kubernetes/bootstrap/flux-source`, `task flux:source-github` / `task flux:source-forgejo`). PRs and Renovate live on Forgejo.
+The source of truth is `hoohoot/homelabitty` on the in-cluster Forgejo (`git.hoohoot.org`); Flux pulls it over SSH with a read-only deploy key, as `ssh://git@git.hoohoot.org/...` with source-controller pinning `git.hoohoot.org` to the `forgejo-ssh` LoadBalancer IP (`192.168.42.50`) so traffic skips the gateway; the URL must stay on `git.hoohoot.org` for konflate to recognise the cluster source as the repository under review. `github.com/lucas-dclrcq/homelabitty` is a push mirror fed by Forgejo, used by Flux only at bootstrap or break-glass (`kubernetes/bootstrap/flux-source`, `task flux:source-github` / `task flux:source-forgejo`). PRs and Renovate live on Forgejo.
 
 ## Common Commands
 
