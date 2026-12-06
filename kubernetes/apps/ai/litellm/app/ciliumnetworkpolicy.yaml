@@ -10,7 +10,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: litellm
   ingress:
-    # hermes, kubitus, sure, sure-transaction-splitter and homelab-manager (default) use LiteLLM as their LLM gateway, the
+    # hermes, kubitus, sure, sure-transaction-splitter, homelab-manager (default) and kritika (kritika-system) use LiteLLM as their LLM gateway, the
     # operator applies the proxy config through the LiteLLM API (applyMode: api)
     - fromEndpoints:
         - matchLabels:
@@ -28,6 +28,10 @@ spec:
         - matchLabels:
             app: homelab-manager
             io.kubernetes.pod.namespace: default
+        - matchLabels:
+            app.kubernetes.io/name: kritika
+            app.kubernetes.io/component: server
+            io.kubernetes.pod.namespace: kritika-system
       toPorts:
         - ports:
             - port: "4000"
