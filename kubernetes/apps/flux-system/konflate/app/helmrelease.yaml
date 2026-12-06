@@ -14,7 +14,7 @@ spec:
       statusChecks: true
       prComments: true
       publicUrl: "https://konflate.hoohoot.org"
-      mergeCommand: "tea pr merge {{ .Number }} --repo {{ .Repo }} --style rebase"
+      mergeCommand: "fj -H git.hoohoot.org pr merge {{ .Repo }}#{{ .Number }} --method rebase"
       maxDiffConcurrency: 2
     secret:
       existingSecret: konflate-secret
