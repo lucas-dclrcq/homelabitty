@@ -35,6 +35,8 @@ spec:
           privateKey: { env: KRITIKA_FORGEJO_PRIVATE_KEY }
           webhookSecret: { env: KRITIKA_FORGEJO_WEBHOOK_SECRET }
           bots: [renovate]
+          audience: u:104:82c6e9c7-0819-4ada-bafa-9a1d4f889f83
+          runnerAudience: u:104:1c780679-24c9-4e58-a4a7-b2ee52a6448f
       providers:
         litellm:
           type: openai
