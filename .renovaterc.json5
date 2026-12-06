@@ -1,243 +1,164 @@
 {
-  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
-    'github>home-operations/renovate-presets#12.0.0',
-    'github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0',
-    'github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0',
-    'github>lucas-dclrcq/homelabitty//.renovate/ghcr.json5',
-    'github>lucas-dclrcq/homelabitty//.renovate/harbor.json5',
-    'github>lucas-dclrcq/homelabitty//.renovate/ocharted.json5',
-    'github>lucas-dclrcq/homelabitty//.renovate/overrides.json5',
-    ':timezone(Europe/Paris)',
+    "github>home-operations/renovate-presets#12.0.0",
+    "github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0",
+    "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
+    "github>lucas-dclrcq/homelabitty//.renovate/ghcr.json5",
+    "github>lucas-dclrcq/homelabitty//.renovate/harbor.json5",
+    "github>lucas-dclrcq/homelabitty//.renovate/ocharted.json5",
+    "github>lucas-dclrcq/homelabitty//.renovate/overrides.json5",
+    ":timezone(Europe/Paris)",
   ],
-  gitAuthor: 'DanieloBot <danielobot@ldclrcq.top>',
+  gitAuthor: "DanieloBot <danielobot@ldclrcq.top>",
   dependencyDashboard: {
-    title: 'Renovate Dashboard 🤖',
+    title: "Renovate Dashboard 🤖",
   },
   packageRules: [
     {
-      description: 'Auto-merge trusted OCI digests',
-      matchDatasources: [
-        'docker',
-      ],
-      matchUpdateTypes: [
-        'digest',
-      ],
-      matchPackageNames: [
-        '/home-operations/',
-      ],
+      description: "Pin container images and OCI charts by digest",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/**"],
+      matchPackageNames: ["!/^ocharted\\.hoohoot\\.org\\//"],
+      pinDigests: true,
+    },
+    {
+      description: "Auto-merge trusted OCI digests",
+      matchDatasources: ["docker"],
+      matchUpdateTypes: ["digest"],
+      matchPackageNames: ["/home-operations/"],
       automerge: true,
-      automergeType: 'pr',
+      automergeType: "pr",
       ignoreTests: false,
     },
     {
-      description: 'Auto-merge high-cadence OCI packages weekly',
-      matchDatasources: [
-        'docker',
-      ],
-      matchUpdateTypes: [
-        'minor',
-        'patch',
-      ],
-      matchPackageNames: [
-        '/kube-prometheus-stack/',
-      ],
+      description: "Auto-merge high-cadence OCI packages weekly",
+      matchDatasources: ["docker"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchPackageNames: ["/kube-prometheus-stack/"],
       automerge: true,
-      automergeType: 'pr',
+      automergeType: "pr",
       ignoreTests: false,
-      schedule: [
-        'before 6am on Monday',
-      ],
+      schedule: ["before 6am on Monday"],
     },
     {
-      description: 'Auto-merge GitHub Actions',
-      matchManagers: [
-        'github-actions',
-      ],
-      matchUpdateTypes: [
-        'minor',
-        'patch',
-        'digest',
-      ],
+      description: "Auto-merge GitHub Actions",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
       automerge: true,
-      automergeType: 'branch',
-      minimumReleaseAge: '3 days',
+      automergeType: "branch",
+      minimumReleaseAge: "3 days",
       ignoreTests: true,
     },
     {
-      description: 'Auto-merge trusted GitHub Actions',
-      matchManagers: [
-        'github-actions',
-      ],
-      matchPackageNames: [
-        '/^actions\\//',
-        '/^renovatebot\\//',
-      ],
-      matchUpdateTypes: [
-        'minor',
-        'patch',
-        'digest',
-      ],
+      description: "Auto-merge trusted GitHub Actions",
+      matchManagers: ["github-actions"],
+      matchPackageNames: ["/^actions\\//", "/^renovatebot\\//"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
       automerge: true,
-      automergeType: 'branch',
-      minimumReleaseAge: '1 minute',
+      automergeType: "branch",
+      minimumReleaseAge: "1 minute",
       ignoreTests: true,
     },
     {
-      description: 'Auto-merge Grafana dashboards',
-      matchDatasources: [
-        'custom.grafana-dashboards',
-      ],
-      matchUpdateTypes: [
-        'major',
-      ],
+      description: "Auto-merge Grafana dashboards",
+      matchDatasources: ["custom.grafana-dashboards"],
+      matchUpdateTypes: ["major"],
       automerge: true,
-      automergeType: 'branch',
+      automergeType: "branch",
       ignoreTests: true,
     },
     {
-      description: 'Auto-merge Renovate Presents',
-      matchManagers: [
-        'renovate-config',
-      ],
-      matchUpdateTypes: [
-        'minor',
-        'patch',
-      ],
+      description: "Auto-merge Renovate Presents",
+      matchManagers: ["renovate-config"],
+      matchUpdateTypes: ["minor", "patch"],
       automerge: true,
-      automergeType: 'branch',
+      automergeType: "branch",
       ignoreTests: true,
     },
     {
-      description: 'Flux Operator Group',
-      groupName: 'flux-operator',
-      matchDatasources: [
-        'docker',
-      ],
-      matchPackageNames: [
-        '/flux-operator/',
-        '/flux-instance/',
-      ],
+      description: "Flux Operator Group",
+      groupName: "flux-operator",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/flux-operator/", "/flux-instance/"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
     },
     {
-      description: 'Kubernetes Group',
-      groupName: 'kubernetes',
-      matchDatasources: [
-        'docker',
-      ],
+      description: "Kubernetes Group",
+      groupName: "kubernetes",
+      matchDatasources: ["docker"],
       matchPackageNames: [
-        '/kube-apiserver/',
-        '/kube-controller-manager/',
-        '/kube-proxy/',
-        '/kube-scheduler/',
-        '/kubelet/',
+        "/kube-apiserver/",
+        "/kube-controller-manager/",
+        "/kube-proxy/",
+        "/kube-scheduler/",
+        "/kubelet/",
       ],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 5,
     },
     {
-      description: 'Mise Tools Group',
-      matchManagers: [
-        'mise',
-      ],
-      matchDepNames: [
-        '!node',
-        '!oxfmt',
-      ],
-      groupName: 'mise tools',
-      groupSlug: 'mise-tools',
+      description: "Mise Tools Group",
+      matchManagers: ["mise"],
+      matchDepNames: ["!node", "!oxfmt"],
+      groupName: "mise tools",
+      groupSlug: "mise-tools",
     },
     {
-      description: 'Rook-Ceph Group',
-      groupName: 'rook-ceph',
-      matchDatasources: [
-        'docker',
-      ],
-      matchPackageNames: [
-        '/rook-ceph/',
-        '/rook-ceph-cluster/',
-      ],
+      description: "Rook-Ceph Group",
+      groupName: "rook-ceph",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/rook-ceph/", "/rook-ceph-cluster/"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
     },
     {
-      description: 'Talos Group',
-      groupName: 'talos',
-      matchPackageNames: [
-        'siderolabs/talos',
-      ],
+      description: "Talos Group",
+      groupName: "talos",
+      matchPackageNames: ["siderolabs/talos"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
     },
     {
-      description: 'Tdarr Group',
-      groupName: 'tdarr',
-      matchDatasources: [
-        'docker',
-      ],
-      matchPackageNames: [
-        'ghcr.io/haveagitgat/tdarr',
-        'ghcr.io/haveagitgat/tdarr_node',
-      ],
+      description: "Tdarr Group",
+      groupName: "tdarr",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/haveagitgat/tdarr", "ghcr.io/haveagitgat/tdarr_node"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
     },
     {
-      description: 'High-cadence mise tools monthly',
-      matchManagers: [
-        'mise',
-      ],
-      matchDepNames: [
-        'node',
-        'oxfmt',
-      ],
-      schedule: [
-        'before 3am on the first day of the month',
-      ],
+      description: "High-cadence mise tools monthly",
+      matchManagers: ["mise"],
+      matchDepNames: ["node", "oxfmt"],
+      schedule: ["before 3am on the first day of the month"],
     },
     {
-      matchUpdateTypes: [
-        'major',
-      ],
-      addLabels: [
-        'type/major',
-      ],
+      matchUpdateTypes: ["major"],
+      addLabels: ["type/major"],
     },
     {
-      matchUpdateTypes: [
-        'minor',
-      ],
-      addLabels: [
-        'type/minor',
-      ],
+      matchUpdateTypes: ["minor"],
+      addLabels: ["type/minor"],
     },
     {
-      matchUpdateTypes: [
-        'patch',
-      ],
-      addLabels: [
-        'type/patch',
-      ],
+      matchUpdateTypes: ["patch"],
+      addLabels: ["type/patch"],
     },
     {
-      matchUpdateTypes: [
-        'digest',
-      ],
-      addLabels: [
-        'type/digest',
-      ],
+      matchUpdateTypes: ["digest"],
+      addLabels: ["type/digest"],
     },
   ],
 }
