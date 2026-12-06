@@ -9,6 +9,7 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./ciliumclusterwidenetworkpolicy.yaml
   - ./servicemonitor.yaml
   - ./grafanadashboard.yaml
   - ./httproute.yaml

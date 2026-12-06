@@ -7,6 +7,7 @@ components:
   - ../../components/common
 resources:
   - ./cluster-secrets/ks.yaml
+  - ./git-source/ks.yaml
   - ./konflate/ks.yaml
   - ./monitoring/ks.yaml
   - ./ocharted/ks.yaml

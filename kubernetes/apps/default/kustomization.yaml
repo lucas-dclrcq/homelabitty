@@ -12,7 +12,6 @@ resources:
   - ./vaultwarden/ks.yaml
   - ./wallabag/ks.yaml
   - ./immich/ks.yaml
-  - ./homelab-docs/ks.yaml
   - ./homelab-manager/ks.yaml
   - ./outline/ks.yaml
   - ./vikunja/ks.yaml

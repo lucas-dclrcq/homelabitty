@@ -1,0 +1,44 @@
+---
+# Paired vocabulary, same shape as postgres/mqtt/smtp: the first policy opens
+# the consumer's egress, the second opens Forgejo's ingress from pods carrying
+# that same label. Consumers use the in-cluster forgejo-http service instead of
+# hairpinning through the external gateway.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: allow-egress-forgejo
+spec:
+  description: "Pods labeled egress.home.arpa/forgejo=allow may reach Forgejo HTTP on 3000"
+  endpointSelector:
+    matchLabels:
+      egress.home.arpa/forgejo: allow
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: forgejo
+            io.kubernetes.pod.namespace: development
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: allow-ingress-forgejo
+spec:
+  description: "Service side of egress.home.arpa/forgejo: Forgejo accepts 3000 from consumers carrying the label"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo
+      io.kubernetes.pod.namespace: development
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            egress.home.arpa/forgejo: allow
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

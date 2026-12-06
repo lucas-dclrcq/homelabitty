@@ -6,7 +6,6 @@ metadata:
   name: homelabitty
 spec:
   discoveryFilters:
-    - lucas-dclrcq/homelabitty
     - lucas-dclrcq/nana
   image: ghcr.io/renovatebot/renovate:45.9.0
   parallelism: 1

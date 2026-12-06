@@ -10,14 +10,33 @@ spec:
   parallelism: 1
   provider:
     name: forgejo
-    endpoint: "https://git.hoohoot.org"
+    endpoint: "http://forgejo-http.development.svc.cluster.local:3000"
   schedule: "30 * * * *"
   skipForks: true
   secretRef: renovate-forgejo-secret
   renovateConfig:
     inline: |-
       module.exports = {
+        gitUrl: "endpoint",
         hostRules: [
+          {
+            matchHost: "docker.hoohoot.org",
+            allowInternal: true,
+          },
+          {
+            description: "Authenticate against the self-hosted Harbor registry",
+            matchHost: "docker.hoohoot.org",
+            hostType: "docker",
+            username: "renovate",
+            password: process.env.HARBOR_PASSWORD,
+          },
+          {
+            description: "Authenticate against GitHub Container Registry to avoid rate limits",
+            matchHost: "ghcr.io",
+            hostType: "docker",
+            username: "lucas-dclrcq",
+            password: process.env.GITHUB_COM_TOKEN,
+          },
           {
             matchHost: "ocharted.hoohoot.org",
             allowInternal: true,

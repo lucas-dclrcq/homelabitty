@@ -19,3 +19,32 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-flux
+spec:
+  description: "Flux pulls the gitops repo over in-cluster SSH (forgejo-ssh.development.svc:22 -> 2222), and Forgejo push webhooks reach the Flux receiver (webhook-receiver.flux-system.svc:80 -> 9292)"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: source-controller
+            io.kubernetes.pod.namespace: flux-system
+      toPorts:
+        - ports:
+            - port: "2222"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: notification-controller
+            io.kubernetes.pod.namespace: flux-system
+      toPorts:
+        - ports:
+            - port: "9292"
+              protocol: TCP

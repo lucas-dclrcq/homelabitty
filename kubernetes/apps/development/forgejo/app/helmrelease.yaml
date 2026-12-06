@@ -130,6 +130,8 @@ spec:
           ACCOUNT_LINKING: auto
         security:
           INSTALL_LOCK: true
+        webhook:
+          ALLOWED_HOST_LIST: "external,webhook-receiver.flux-system.svc.cluster.local"
       oauth:
         - name: Authentik
           provider: openidConnect

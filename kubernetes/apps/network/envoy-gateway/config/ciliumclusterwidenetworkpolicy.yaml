@@ -49,15 +49,6 @@ spec:
               protocol: TCP
             - port: "9443"
               protocol: TCP
-    # flux webhook-receiver
-    - toEndpoints:
-        - matchLabels:
-            app: notification-controller
-            io.kubernetes.pod.namespace: flux-system
-      toPorts:
-        - ports:
-            - port: "9292"
-              protocol: TCP
     # xDS / rate-limit / wasm from the control plane
     - toEndpoints:
         - matchLabels:

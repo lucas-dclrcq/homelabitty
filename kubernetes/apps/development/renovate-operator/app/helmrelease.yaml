@@ -23,6 +23,7 @@ spec:
         egress.home.arpa/internet-https: allow
         egress.home.arpa/gateway-external: allow
         egress.home.arpa/apiserver: allow
+        egress.home.arpa/forgejo: allow
     route:
       enabled: true
       hostnames:
