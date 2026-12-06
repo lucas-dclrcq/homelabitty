@@ -7,9 +7,9 @@ spec:
   secretTemplate:
     annotations:
       reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ""
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "auth"
       reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ""
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "auth"
   secretName: "hoohoot-org-production-tls"
   issuerRef:
     name: letsencrypt-production
@@ -24,12 +24,6 @@ kind: Certificate
 metadata:
   name: "sqq-production"
 spec:
-  secretTemplate:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ""
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ""
   secretName: "sqq-production-tls"
   issuerRef:
     name: sqq-production
@@ -44,12 +38,6 @@ kind: Certificate
 metadata:
   name: "mcp-hoohoot-org-production"
 spec:
-  secretTemplate:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ""
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ""
   secretName: "mcp-hoohoot-org-production-tls"
   issuerRef:
     name: letsencrypt-production
