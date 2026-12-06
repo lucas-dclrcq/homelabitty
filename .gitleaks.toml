@@ -5,8 +5,10 @@ useDefault = true
 
 [[allowlists]]
 description = "SOPS-encrypted values and metadata"
+condition = "AND"
+paths = ['''(^|/)[^/]+\.sops\.ya?ml$''']
 regexTarget = "line"
 regexes = [
-  '''ENC\[AES256_GCM,data:''',
-  '''^\s*recipient: age1[0-9a-z]+$''',
+  '''^\s*(-\s+)?(["']?[\w.\-/]+["']?:\s*)?ENC\[AES256_GCM,data:[A-Za-z0-9+/=]*,iv:[A-Za-z0-9+/=]+,tag:[A-Za-z0-9+/=]+,type:[a-z]+\]$''',
+  '''^\s*(-\s+)?recipient:\s*age1[0-9a-z]+$''',
 ]
