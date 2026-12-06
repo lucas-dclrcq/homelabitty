@@ -10,11 +10,11 @@ spec:
     name: konflate
   values:
     config:
-      repo: github://lucas-dclrcq/homelabitty
+      repo: forgejo://git.hoohoot.org/hoohoot/homelabitty
       statusChecks: true
       prComments: true
       publicUrl: "https://konflate.hoohoot.org"
-      mergeCommand: "gh pr merge {{ .Number }} --repo {{ .Repo }} --rebase --admin"
+      mergeCommand: "tea pr merge {{ .Number }} --repo {{ .Repo }} --style rebase"
       maxDiffConcurrency: 2
     secret:
       existingSecret: konflate-secret
