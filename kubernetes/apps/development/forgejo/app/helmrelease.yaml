@@ -132,6 +132,8 @@ spec:
           INSTALL_LOCK: true
         webhook:
           ALLOWED_HOST_LIST: "external,webhook-receiver.flux-system.svc.cluster.local,konflate.flux-system.svc.cluster.local,kritika.hoohoot.org"
+        authorized_integration:
+          ALLOWED_DOMAINS: "kritika.hoohoot.org"
       oauth:
         - name: Authentik
           provider: openidConnect
