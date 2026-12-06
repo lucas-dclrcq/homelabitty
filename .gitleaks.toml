@@ -1,0 +1,12 @@
+title = "homelabitty"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SOPS-encrypted values and metadata"
+regexTarget = "line"
+regexes = [
+  '''ENC\[AES256_GCM,data:''',
+  '''^\s*recipient: age1[0-9a-z]+$''',
+]
