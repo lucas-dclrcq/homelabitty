@@ -6,9 +6,9 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  url: "ssh://git@github.com/lucas-dclrcq/homelabitty.git"
+  url: "ssh://git@forgejo-ssh.development.svc.cluster.local/hoohoot/homelabitty.git"
   secretRef:
-    name: github-deploy-key
+    name: forgejo-deploy-key
   ref:
     branch: "main"
   ignore: |

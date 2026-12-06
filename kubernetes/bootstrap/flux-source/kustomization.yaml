@@ -1,0 +1,25 @@
+# IMPORTANT: This file is not tracked by flux and should never be. It is applied
+# by `task flux:bootstrap` (fresh cluster) and `task flux:source-github`
+# (break-glass): the Flux config from ../../flux/config, with the cluster source
+# pointed at the GitHub mirror, because the Forgejo instance that normally
+# serves the repo runs inside this very cluster. The reconcile-disabled
+# annotation stops the `cluster` Kustomization from flipping the source back to
+# Forgejo; `task flux:source-forgejo` removes it once Forgejo is healthy.
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../flux/config
+patches:
+  - patch: |-
+      apiVersion: source.toolkit.fluxcd.io/v1
+      kind: GitRepository
+      metadata:
+        name: home-kubernetes
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+      spec:
+        url: "ssh://git@github.com/lucas-dclrcq/homelabitty.git"
+        secretRef:
+          name: github-deploy-key

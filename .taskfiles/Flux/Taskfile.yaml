@@ -16,7 +16,7 @@ tasks:
         else
           echo "sops-age secret already exists, skipping creation."
         fi
-      - kubectl apply --kubeconfig {{.KUBECONFIG_FILE}} --server-side --kustomize {{.KUBERNETES_DIR}}/flux/config
+      - kubectl apply --kubeconfig {{.KUBECONFIG_FILE}} --server-side --kustomize {{.KUBERNETES_DIR}}/bootstrap/flux-source
     preconditions:
       - msg: Missing kubeconfig
         sh: test -f {{.KUBECONFIG_FILE}}
@@ -53,6 +53,25 @@ tasks:
   reconcile:
     desc: Force update Flux to pull in changes from your Git repository
     cmd: flux --kubeconfig {{.KUBECONFIG_FILE}} reconcile --namespace flux-system kustomization cluster --with-source
+    preconditions:
+      - msg: Missing kubeconfig
+        sh: test -f {{.KUBECONFIG_FILE}}
+
+  source-github:
+    desc: Break-glass - point the Flux cluster source at the GitHub mirror and pin it there
+    cmds:
+      - kubectl kustomize {{.KUBERNETES_DIR}}/bootstrap/flux-source | yq 'select(.kind == "GitRepository")' | kubectl apply --kubeconfig {{.KUBECONFIG_FILE}} --server-side --force-conflicts --filename -
+      - flux --kubeconfig {{.KUBECONFIG_FILE}} reconcile --namespace flux-system source git home-kubernetes
+    preconditions:
+      - msg: Missing kubeconfig
+        sh: test -f {{.KUBECONFIG_FILE}}
+
+  source-forgejo:
+    desc: Hand the Flux cluster source back to Forgejo (after bootstrap or break-glass, once Forgejo serves the repo)
+    cmds:
+      - kubectl --kubeconfig {{.KUBECONFIG_FILE}} --namespace flux-system annotate gitrepository home-kubernetes kustomize.toolkit.fluxcd.io/reconcile-
+      - flux --kubeconfig {{.KUBECONFIG_FILE}} reconcile --namespace flux-system kustomization cluster --with-source
+      - flux --kubeconfig {{.KUBECONFIG_FILE}} reconcile --namespace flux-system source git home-kubernetes
     preconditions:
       - msg: Missing kubeconfig
         sh: test -f {{.KUBECONFIG_FILE}}
