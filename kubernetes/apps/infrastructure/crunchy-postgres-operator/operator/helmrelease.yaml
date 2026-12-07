@@ -23,6 +23,8 @@ spec:
     keepHistory: false
   values:
     monitoring: true
+    features:
+      OpenTelemetryMetrics: true
     customPodLabels:
       egress.home.arpa/apiserver: allow
     install:
