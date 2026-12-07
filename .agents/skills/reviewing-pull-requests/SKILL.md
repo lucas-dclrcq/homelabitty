@@ -1,6 +1,6 @@
 ---
 name: reviewing-pull-requests
-description: Use when reviewing a pull request or Renovate update in this Flux repository, or checking what a change under kubernetes/ or talos/ affects. Covers finding a dependency's upstream (including charts proxied through ocharted), breaking changes, Renovate's rules here, searching what depends on a change, and what a check proves. references/registry.md reads images and OCI charts with crane; references/rendering.md renders and diffs HelmReleases with flate.
+description: Use when reviewing a pull request in this Flux repository, or checking what a change under kubernetes/ or talos/ affects. Covers how to spend the review's steps, a new app, a change to an existing app, searching what depends on a change, the repository's conventions, and what a check proves. references/rendering.md renders HelmReleases with flate; references/registry.md reads images and OCI charts with crane. A Renovate update adds the reviewing-renovate-updates skill.
 ---
 
 # Reviewing pull requests in homelabitty
@@ -13,140 +13,122 @@ come from the CrunchyData PGO ClusterSecretStores, and cluster-level
 secrets are SOPS files (`*.sops.yaml`) that cannot be read: judge key
 names and mappings from the manifests.
 
-Use the sections that fit the pull request: a Renovate update, on a
-`renovate/` branch; a change under `kubernetes/`, a Renovate update's
-included; a change under `talos/`; what a check proves, for every review;
-and kritika's account, when the review runs in kritika.
+## How to work
 
-## A Renovate update
+The review has a fixed time and a fixed number of steps. Spend them on the
+change, not on the chart behind it.
 
-Judge whether the update is safe to merge: what changed upstream between
-the old and new versions, and whether anything in this repository depends
-on it. The pull request lives on Forgejo, but most upstreams live on
-GitHub: read GitHub with `gh`; a project's own changelog, documentation
-site or classic Helm repository with `curl`; an image or an OCI chart from
-its registry with `crane`, when it is available, as `references/registry.md`
-describes.
+Pick the sections that fit the pull request, from its title, branch and
+changed paths, and use only those:
 
-### The update
+| The pull request                                  | Sections                                                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| adds an app (a new `kubernetes/apps/<ns>/<app>/`) | [A new app](#a-new-app), [Conventions](#this-repositorys-conventions)                                    |
+| changes an existing app or component              | [A change under `kubernetes/`](#a-change-under-kubernetes), [Conventions](#this-repositorys-conventions) |
+| a Renovate update, on a `renovate/` branch        | the reviewing-renovate-updates skill, then [A change under `kubernetes/`](#a-change-under-kubernetes)    |
+| changes `talos/`                                  | [A change under `talos/`](#a-change-under-talos)                                                         |
 
-Take from the title, body, labels and diff: the package and its datasource
-(container image, Helm chart as an `OCIRepository`, Forgejo/GitHub Action,
-mise tool, Grafana dashboard, Talos factory image, Renovate preset, an
-annotated `# renovate:` dependency), the old and new version or digest,
-the update type from the `type/*` label, and the changed files, which are
-the call sites that consume the dependency.
+[What a check proves](#what-a-check-proves) applies to every review.
 
-Renovate's body carries a collapsed **Release Notes** section with upstream
-excerpts. Read it first. Go upstream when it is missing, truncated or
-ambiguous, and always for a major update or a jump over several versions:
-read every intermediate release, breaking changes land in the middle.
+The commands are `curl`, `find`, `grep`, `jq`, and this repository's
+`flate`, `crane` and `gcrane`. There is no `gh`: the forge is Forgejo.
+Kubernetes API, `*.lan` and `*.internal` hosts are out of reach.
 
-### Finding the upstream
+- **Render, do not read templates.** For a HelmRelease, `flate build` as
+  `references/rendering.md` describes is the check: a render that
+  succeeds proves the values fit the chart, and its output gives the real
+  names, labels, ports and routes. Read the chart's templates only to
+  explain a render that failed, never to confirm what a render already
+  shows, and never for a chart this repository already uses elsewhere with
+  the same values.
+- **One attempt per command shape.** A command that fails or prints
+  nothing useful is read once, fixed once, then dropped: write in the
+  summary what could not be checked. Do not run it again with its
+  arguments in another order. `find` takes the path first:
+  `find <dir> -type f -name '*.yaml'`.
+- **An empty read means the path is wrong.** When `read_file` returns
+  nothing, list the directory once (`find <dir> -maxdepth 2 -type f`) and
+  read from that list; do not guess another path.
+- **Search before reading.** `grep -rn <term> kubernetes/` across the
+  repository answers "what else uses this" in one step; read the files it
+  names, not the directories around them.
+- **Upstream is for updates.** Fetch an upstream repository or chart only
+  for a version that moves, or to explain a render failure, and at most
+  once per dependency, narrowed to the paths that matter.
+- **Stop when the change is covered.** Once each changed file has been
+  checked against the sections that apply, submit. What is still open is a
+  line in the summary ("not verified: …"), not more steps.
 
-- An image at `<registry>/<owner>/<repo>` usually comes from `<owner>/<repo>`
-  on GitHub; otherwise the body or the image's
-  `org.opencontainers.image.source` label names the source, read as
-  `references/registry.md` describes. Images on `docker.hoohoot.org`
-  (Harbor) are built or mirrored here; their source is not on a public
-  registry.
-- An image update is checked against the image itself: when `crane` is
-  available, read the pinned digest's config as `references/registry.md`
-  describes. Its version and revision labels show what it was built from, to
-  compare with the release reviewed here.
-- A chart's source is the app's `ocirepository.yaml`, which the
-  HelmRelease points at with `spec.chartRef` (`kind: OCIRepository`, same
-  name as the release): its `spec.url` is the registry path and
-  `spec.ref.tag` the version. The update's diff is in that file, not in
-  `helmrelease.yaml`.
-    - A path under an owner (`oci://ghcr.io/<owner>/...`, `oci://quay.io/<owner>/...`)
-      is that owner's chart on GitHub, where `Chart.yaml`'s `sources` or
-      `home` confirms the repository; `crane config` on the chart's tag
-      prints them without a fetch.
-    - Most apps use the bjw-s `app-template` chart
-      (`oci://ghcr.io/bjw-s-labs/helm/app-template`); its releases are
-      `app-template-<version>` in `bjw-s-labs/helm-charts`, and a major
-      one usually renames values that every app here sets.
-    - A path under `oci://ocharted.hoohoot.org/<host>/<path>/<chart>` is
-      this cluster's ocharted proxy of a classic Helm repository at
-      `https://<host>/<path>`. The proxy is behind basic auth from outside
-      the cluster, so read the upstream directly: `curl -s
-      https://<host>/<path>/index.yaml` lists every version with its
-      `appVersion`, `sources` and `home`, which name the project whose
-      changelog and releases to read.
-    - Chart version and app version differ: read the chart's changelog,
-      and the application's too when `appVersion` moved.
-- A repository that publishes many charts prefixes its release tags with
-  the chart name (`<chart>-1.2.3`, not `v1.2.3`). When a release is not
-  found, list releases and look for the chart name.
-- A digest-only update moved no version: say whether the tag was rebuilt
-  (a security rebuild or a `latest`-style pin), and from what: compare the
-  old and new digests' `created` and `revision`. `.renovaterc.json5` asks
-  Renovate to pin images under `kubernetes/` by digest (ocharted excepted),
-  so a pinning PR, which adds `@sha256:` to tags without moving them,
-  is the same image and needs only the digest checked.
-- A release note that says "see #2785" is read with `gh issue view` or
-  `gh pr view`, and an issue is taken to the merged PR that closed it
-  (`gh pr list -R <repo> --search "#<n>" --state merged`): the PR says what
-  changed and in what scope, where the issue and the note may not.
+## A new app
 
-### What breaks
+A new app is a set of new files, so its review is a checklist against
+this repository's patterns, then one render. Nothing upstream needs
+reading unless the render fails.
 
-Flag in each release: `BREAKING CHANGE`, `⚠` or `!:` markers; removed or
-renamed Helm values, CRD fields, environment variables and flags; a
-required Kubernetes, Flux, Talos or kernel version; one-way schema or
-data migrations (a PostgreSQL major, an app that migrates its database on
-start); changed defaults (authentication, storage class, ports, probes,
-security context, `runAsUser`); deprecations that became errors; new
-required keys with no default; and label values that changed while the
-key stayed, or resource names that dropped or gained a prefix, which break
-anything selecting on the old value while a search for the key still
-matches.
+1. **Render it.** `flate build hr <app> -n <namespace> --path kubernetes
+   --no-progress`, as `references/rendering.md` describes. A render
+   that succeeds closes every question about the chart's values; a
+   failure on the new files is a finding, with flate's error.
+2. **Compare with a sibling.** Pick one app in `kubernetes/apps/` that
+   uses the same chart and a similar shape (route, database, storage),
+   found with `grep -rln`, and read its `ks.yaml` and `helmrelease.yaml`.
+   A difference with no reason in the pull request is worth a look; a
+   difference that matches the app's needs is not.
+3. **Walk the checklist**, each item against the new files:
+    - **registration:** `./<app>/ks.yaml` is listed in
+      `kubernetes/apps/<namespace>/kustomization.yaml`;
+    - **`ks.yaml`:** `targetNamespace`, `commonMetadata` label
+      `app.kubernetes.io/name`, `path` pointing at the new `app/`
+      directory, `sourceRef` `home-kubernetes`, `postBuild.substitute.APP`,
+      and a `dependsOn` for what it needs: `external-secrets-stores` for
+      an ExternalSecret, the PGO cluster for a database, `envoy-gateway`
+      for a route;
+    - **chart source:** an `OCIRepository` named like the HelmRelease,
+      never a `HelmRepository` (a classic Helm repository goes through
+      ocharted, as `.agents/rules/ocharted-charts.md` says), with a pinned
+      tag;
+    - **image:** when pinned as `<tag>@sha256:…`, `crane digest` on the
+      tag should give that digest, as `references/registry.md` describes.
+      A tag without a digest is not a finding, Renovate pins it, but a
+      `latest`-style tag without one is: it changes under the app;
+    - **secrets:** credentials from Vault through an ExternalSecret whose
+      `target.name` the HelmRelease's `envFrom`/`secretKeyRef` uses, never
+      a plain or SOPS Secret; non-secret values written out, not
+      substituted;
+    - **network:** the pod labels match what the app does, from the table
+      in `kubernetes/apps/kube-system/cilium/netpols/README.md`: a route
+      on `external` needs `ingress.home.arpa/gateway-external: allow` (on
+      `internal`, `gateway-internal`), a ServiceMonitor needs
+      `ingress.home.arpa/prometheus: allow`, a database needs
+      `egress.home.arpa/postgres: allow`, internet access an `egress`
+      label. A missing label leaves the app unreachable or cut off;
+    - **route:** `parentRefs` names `internal` or `external` in `network`,
+      a hostname under `hoohoot.org`, and a backend port the render shows
+      on the Service;
+    - **auth:** an app on `external` without its own login has an
+      Authentik application or the `security-policy/forward-auth`
+      component;
+    - **storage:** persistent data uses the `kopiur` component, whose PVC
+      is named `${APP}` and sized by `KOPIUR_CAPACITY`, and the HelmRelease
+      mounts it with `existingClaim` set to that name (written out, or
+      `"{{ .Release.Name }}"`). One component per Flux
+      Kustomization: a backing service is its own Kustomization in the
+      same `ks.yaml`, with `dependsOn`, not a second controller in the
+      app's pod;
+    - **runtime:** resources requests set, probes on a port the container
+      listens on, and a security context in line with the sibling.
 
-Minor and patch updates carry breaking changes too. "Chart name prefix
-removed" is ambiguous between label values and resource names: settle it
-from the PR or the template, not the sentence.
-
-An update also moves images that appear nowhere in the diff: a chart or
-operator that changes its default images, or stops setting them and
-leaves them to another operator's built-in defaults. Name each such image
-with its old and new version, read from the chart's or operator's source
-at both versions. Nothing here pins them, so Renovate never raises them
-and the review is the only place they show. A version a chart sets by
-default, such as the image of a workload its operator manages (Rook Ceph,
-CrunchyData PGO, Cilium, cert-manager), is the default in the chart's
-`values.yaml` at the new tag unless the HelmRelease values pin it.
-
-For an update under `kubernetes/`, render it and search what depends on it
-as [a change under `kubernetes/`](#a-change-under-kubernetes) describes. A
-breaking change that touches nothing here is not a finding: one sentence in
-the take, with the search that came up empty, is enough.
-
-### Renovate's rules
-
-`.renovaterc.json5` is the source for how Renovate treats this update,
-with the shared `home-operations/renovate-presets` it extends and the
-local overrides in `.renovate/overrides.json5`:
-
-- its `automerge` rules say whether the PR merges on its own (digests of
-  `home-operations` images and charts, minor and patch of
-  `kube-prometheus-stack`, GitHub Actions, Grafana dashboards, Renovate
-  presets), in which case the review is the last look before the merge;
-- its `groupName` rules (flux-operator, kubernetes, mise tools, rook-ceph,
-  talos, tdarr) say which PRs move several packages at once, each of
-  which the review covers;
-- its `type/*` labels and the shared preset's `!` on a major update should
-  agree with the title, and drift between them is worth a note;
-- a package disabled or scheduled in `.renovate/overrides.json5` says why
-  in its `description`: an update that contradicts it is worth a note.
+Report each item that fails as a finding on its line. Items that pass go
+in what the review checked, in one line each, with the file that proves
+them.
 
 ## A change under `kubernetes/`
 
 When a chart version or a HelmRelease's values change, render the
-HelmRelease as `references/rendering.md` describes when `flate` is
-available. konflate (`konflate.hoohoot.org`) also posts a status check and
-a comment with the whole cluster's rendered diff on the pull request;
-the review's own render covers only the HelmRelease it names.
+HelmRelease as `references/rendering.md` describes. konflate
+(`konflate.hoohoot.org`) also posts a status check and a comment with the
+whole cluster's rendered diff on the pull request; the review's own render
+covers only the HelmRelease it names.
 
 ### Exposure here
 
@@ -184,27 +166,25 @@ volume, not in git, so a search of this repository proves nothing about
 it: an affected integration or setting there is one the review could not
 verify.
 
-Before prescribing a rename or a new value, confirm it from the upstream
-PR's diff or from the chart's template at the new tag, read raw with
-`gh api -H "Accept: application/vnd.github.raw+json" repos/<owner>/<repo>/contents/<path>?ref=<tag>`.
+Before prescribing a rename or a new value, confirm it from a render with
+the new value, or from the chart's template at the new tag
+(`curl -s https://raw.githubusercontent.com/<owner>/<repo>/<tag>/<path>`).
 Without that, make it a check to do after the merge rather than an edit; a
 wrong edit that gets applied is worse than none.
 
 A finding anchors to the changed line in the diff; name the dependent
 file and line in its explanation.
 
-### This repository's conventions
+## This repository's conventions
 
 A change that is not an update is also checked against the conventions in
 `AGENTS.md`: chart sources are `OCIRepository` resources, never
-`HelmRepository` (a classic Helm repository goes through ocharted, as
-`.agents/rules/ocharted-charts.md` says); app credentials come from Vault
-through an ExternalSecret, never a plain or SOPS Secret; domains and other
-non-secret values are written out, not substituted; a backing service is
-its own Flux Kustomization in the same `ks.yaml` with `dependsOn`, not a
-second controller in the app's pod; a new app's `ks.yaml` is listed in
-its namespace's `kustomization.yaml`; and documentation, comments and
-commit messages are in English.
+`HelmRepository`; app credentials come from Vault through an
+ExternalSecret, never a plain or SOPS Secret; domains and other non-secret
+values are written out, not substituted; a backing service is its own Flux
+Kustomization in the same `ks.yaml` with `dependsOn`, not a second
+controller in the app's pod; a new app's `ks.yaml` is listed in its
+namespace's `kustomization.yaml`; and documentation, comments and commit messages are in English.
 
 ## A change under `talos/`
 
@@ -239,13 +219,8 @@ it moves are supported together, from the Talos support matrix.
 
 kritika's confidence scorer judges the review by its checked lines and the
 sources it lists. It has the description and the diff but no tools: it
-never sees the commands the review ran or what they printed, and a
-release-note entry that no checked line covers lowers its score.
-
-- For an update, give every entry under the release notes' breaking
-  changes and upgrade notes, and every step the upgrade guide names, a
-  checked line of its own, including one that touches nothing here: name
-  the entry, then why it does not apply or what it changes.
+never sees the commands the review ran or what they printed, so every
+checked line names its evidence.
 
 kritika's checkout has no git history, so only the head renders, as
 `references/rendering.md` says. Its runner reaches the internet but not

@@ -4,6 +4,9 @@ skills:
   scope:
     reviewing-pull-requests:
       load: true
+    reviewing-renovate-updates:
+      when:
+        - { name: renovate, expr: 'pr.headRef.startsWith("renovate/")' }
 tools:
   # renovate: datasource=github-releases depName=home-operations/flate
   aqua:home-operations/flate: v0.8.2
