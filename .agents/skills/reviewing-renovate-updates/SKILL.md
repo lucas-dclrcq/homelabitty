@@ -123,6 +123,28 @@ new tag unless the HelmRelease values pin it.
 A breaking change that touches nothing here is not a finding: one sentence
 in the take, with the search that came up empty, is enough.
 
+## What's new, for the take
+
+The take tells the reader what is worth knowing about the release, not
+only whether it is safe. After the verdict, give a short list of what is
+of notice in the changelog between the old and new versions, across every
+intermediate release:
+
+- breaking changes and upgrade notes, each with whether it touches this
+  repository;
+- new features or options this repository could use, naming the app's
+  file where it would go;
+- notable fixes, especially for a bug, a crash or a CVE that affects how
+  the app runs here;
+- deprecations that will become errors in a later release;
+- images a chart moves without a diff line, as "What breaks" says.
+
+Leave out dependency bumps, CI, docs, refactors and translation updates.
+One line per item, each with the version it landed in and a link to the
+release or pull request. A digest or pinning update with no upstream
+release says so in one line instead of the list. When the changelog has
+nothing of notice, say that, so the reader knows it was read.
+
 ## Renovate's rules
 
 `.renovaterc.json5` is the source for how Renovate treats this update,
