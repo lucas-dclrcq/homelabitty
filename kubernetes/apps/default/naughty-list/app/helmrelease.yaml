@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/serge/naughty-list
-              tag: 0.1.1
+              tag: 0.1.2@sha256:a286975797c2a9eeec8bb592011a69acf92775a79d45161eb65f94393f43d576
 
             env:
               TZ: Europe/Paris
