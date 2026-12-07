@@ -1,0 +1,95 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app infinity-generator
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      infinity-generator:
+        containers:
+          app:
+            image:
+              repository: docker.hoohoot.org/oknozor/infinity-generator
+              # The wasm bundle is static; only the Caddy server ships in the
+              # image. The digest is CI's :latest, so a rollout is deterministic
+              # and Renovate can bump it when new builds are published.
+              tag: latest@sha256:c4d84b46d783a638b0174bc86f090e171fb816e720313902950c373632b094de
+
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi # never set limits.cpu
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+        pod:
+          labels:
+            ingress.home.arpa/gateway-external: allow
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+
+    persistence:
+      # Caddy keeps its config and data under /tmp (see the image's
+      # XDG_CONFIG_HOME/XDG_DATA_HOME), which is writable in a read-only root.
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: *port
+
+    route:
+      app:
+        annotations:
+          homelab-manager.hoohoot.org/enabled: "true"
+          homelab-manager.hoohoot.org/category: "Misc"
+          homelab-manager.hoohoot.org/description: "Parametric Gridfinity baseplate generator"
+          homelab-manager.hoohoot.org/logo-url: "https://git.hoohoot.org/oknozor/infinity-generator/raw/branch/main/assets/screenshot.png"
+        hostnames:
+          - "{{ .Release.Name }}.hoohoot.org"
+        parentRefs:
+          - name: external
+            namespace: network
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port
