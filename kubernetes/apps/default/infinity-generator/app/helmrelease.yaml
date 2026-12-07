@@ -22,7 +22,7 @@ spec:
               # The wasm bundle is static; only the Caddy server ships in the
               # image. The digest is CI's :latest, so a rollout is deterministic
               # and Renovate can bump it when new builds are published.
-              tag: latest@sha256:c4d84b46d783a638b0174bc86f090e171fb816e720313902950c373632b094de
+              tag: latest@sha256:d12ef941e617337e41fcb1ba2e50f851ae20a6362174ade14829093b192f23f5
 
             probes:
               liveness: &probes
