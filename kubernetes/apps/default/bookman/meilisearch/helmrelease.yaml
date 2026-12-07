@@ -23,7 +23,7 @@ spec:
               repository: getmeili/meilisearch
               # Keep this aligned with bookman's docker-compose.yml: the index
               # settings and the Mistral embedder config are version sensitive.
-              tag: v1.59.0
+              tag: v1.60.0@sha256:baad19324a589607f2d3782923ebbfecc20c1fd57e09a2491234256d35f269c3
 
             env:
               MEILI_ENV: production
