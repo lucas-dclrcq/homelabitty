@@ -28,4 +28,3 @@ resources:
   - ./mindwtr/ks.yaml
   - ./sure/ks.yaml
   - ./sure-transaction-splitter/ks.yaml
-  - ./monica/ks.yaml

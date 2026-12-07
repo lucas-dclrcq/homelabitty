@@ -153,11 +153,6 @@ spec:
         - "wallabag"
       password:
         type: AlphaNumeric
-    - name: "monica"
-      databases:
-        - "monica"
-      password:
-        type: AlphaNumeric
     - name: "mautrixdiscord"
       databases:
         - "mautrixdiscord"
