@@ -31,3 +31,4 @@ resources:
   - ./sure/ks.yaml
   - ./sure-transaction-splitter/ks.yaml
   - ./monica/ks.yaml
+  - ./naughty-list/ks.yaml

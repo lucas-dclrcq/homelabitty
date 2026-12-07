@@ -2,6 +2,16 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
+      description: "Auto-merge naughty-list builds",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.hoohoot.org/serge/naughty-list"],
+      matchUpdateTypes: ["patch", "digest"],
+      automerge: true,
+      automergeType: "branch",
+      minimumReleaseAge: "1 minute",
+      ignoreTests: true,
+    },
+    {
       description: "Track mautrix-instagram ig- prefixed tags",
       matchDatasources: ["docker"],
       matchPackageNames: ["dock.mau.dev/mautrix/meta"],
