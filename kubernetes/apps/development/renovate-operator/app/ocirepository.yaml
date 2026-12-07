@@ -10,7 +10,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 7.0.0
+    tag: 7.1.0
+    digest: sha256:051d24eb21b58d0fd791269ecd5fdf2555bb783b9d5ba07bcf43134fa6c57091
   url: oci://ghcr.io/mogenius/helm-charts/renovate-operator
   verify:
     provider: cosign
