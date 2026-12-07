@@ -35,6 +35,10 @@ spec:
               LLM_MODEL: deepseek-flash
               SURE_WRITES_ENABLED: "true"
               SURE_AUTO_APPLY_ENABLED: "true"
+              # Bucket 10: create the transaction in Sure ahead of the bank sync, on this
+              # account (the card), then replace it with the bank's one when it arrives.
+              SURE_PROVISIONAL_ENABLED: "true"
+              SURE_PROVISIONAL_ACCOUNT_ID: 543da9cd-414c-4732-a459-fbcfc9307193
               # JobRunr dashboard, on its own web server (see the route below)
               QUARKUS_JOBRUNR_DASHBOARD_ENABLED: "true"
               QUARKUS_JOBRUNR_DASHBOARD_PORT: &jobrunrPort 8000
@@ -136,7 +140,7 @@ spec:
           # the pages live under /dashboard and call /api/* and /sse/* by
           # absolute URL, so /jobrunr only redirects there and those exact
           # prefixes go to the dashboard port. None overlaps the app's own
-          # /api/* resources (receipts, sure, matching, extraction, activity,
+          # /api/* resources (receipts, sure, matching, extraction,
           # status, v1); keep it that way when adding endpoints.
           - matches:
               - path:
