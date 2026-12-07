@@ -9,3 +9,11 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: searxng
+  # No in-cluster consumer: an empty ingress list is a whitelist with no pod
+  # rules, i.e. deny all pod-to-pod ingress (the CRD requires at least one of
+  # ingress/egress). The gateway hop is granted cluster-wide by
+  # kubernetes/apps/network/envoy-gateway/config/ciliumclusterwidenetworkpolicy.yaml
+  # (ingress.home.arpa/gateway-external) and Cilium policies are additive, so
+  # this section does not take it away. Egress stays untouched, covered by the
+  # pod's egress.home.arpa/internet=allow label policy.
+  ingress: []
