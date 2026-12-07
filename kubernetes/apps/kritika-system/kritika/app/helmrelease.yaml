@@ -26,8 +26,13 @@ spec:
         admin:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
-        model: litellm/deepseek-flash
+        model: litellm/openrouter-deepseek-flash
         approve: false
+      confidence:
+        model: litellm/openrouter-deepseek-flash
+      embedding:
+        model: litellm/voyage-code-4
+        dims: 1024
       forgejo:
         hoohoot:
           host: git.hoohoot.org

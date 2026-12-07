@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./deepseek.yaml
   - ./mistral.yaml
+  - ./openrouter.yaml

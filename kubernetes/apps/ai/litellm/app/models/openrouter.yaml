@@ -1,0 +1,28 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-deepseek-flash
+spec:
+  proxyRef: litellm
+  modelName: openrouter-deepseek-flash
+  params:
+    model: openrouter/deepseek/deepseek-v4-flash
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: voyage-code-4
+spec:
+  proxyRef: litellm
+  modelName: voyage-code-4
+  params:
+    model: openrouter/voyageai/voyage-code-4
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+  info:
+    mode: embedding
