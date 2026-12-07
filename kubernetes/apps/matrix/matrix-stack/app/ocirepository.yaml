@@ -10,5 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 26.12.0
+    tag: 26.12.1
+    digest: sha256:c589cc76c4a5ce2b1d46969d6cc64808aab5ccaaa9dcc658cf4119b9fb3b0f4f
   url: oci://ghcr.io/element-hq/ess-helm/matrix-stack
