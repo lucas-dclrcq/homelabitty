@@ -45,7 +45,7 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/sergejomon/playlist-bridge
+              repository: docker.hoohoot.org/serge/playlist-bridge
               tag: 0.1.0
 
             env:
