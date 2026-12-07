@@ -46,7 +46,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/serge/playlist-bridge
-              tag: 0.1.0
+              tag: 0.2.0
 
             env:
               TZ: Europe/Paris
