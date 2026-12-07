@@ -27,12 +27,17 @@ spec:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
         model: litellm/openrouter-deepseek-flash
+        fallback: litellm/deepseek-flash
         approve: false
       confidence:
         model: litellm/openrouter-deepseek-flash
+        fallback: litellm/deepseek-flash
       embedding:
         model: litellm/voyage-code-4
         dims: 1024
+        documentPrompt: "Represent the document for retrieval: "
+        queryPrompt: "Represent the query for retrieving supporting documents: "
+        similarFloor: 0.3
       forgejo:
         hoohoot:
           host: git.hoohoot.org
