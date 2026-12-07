@@ -6,7 +6,7 @@ metadata:
   name: forgejo
 spec:
   # No discoveryFilters/discoverTopics: autodiscover every repo the bot can reach
-  image: ghcr.io/renovatebot/renovate:45.18.0-full@sha256:d3ab52010f96c94da17e02e8473e8e999fdf5e6e3b1db75d2ef024859f081c91
+  image: ghcr.io/renovatebot/renovate:45.19.0-full@sha256:05c471056beca2df5d813341e200f813f398592dbff87f1a6cb453fa21fa6c01
   parallelism: 1
   provider:
     name: forgejo
