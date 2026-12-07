@@ -23,6 +23,10 @@ metadata:
         {
           "database": "silo",
           "extension": "pg_trgm"
+        },
+        {
+          "database": "sure",
+          "extension": "vector"
         }
       ]
 spec:

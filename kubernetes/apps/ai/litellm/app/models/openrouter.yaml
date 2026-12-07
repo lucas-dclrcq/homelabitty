@@ -26,3 +26,18 @@ spec:
       key: OPENROUTER_API_KEY
   info:
     mode: embedding
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: voyage-4
+spec:
+  proxyRef: litellm
+  modelName: voyage-4
+  params:
+    model: openrouter/mongodb/voyage-4
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+  info:
+    mode: embedding

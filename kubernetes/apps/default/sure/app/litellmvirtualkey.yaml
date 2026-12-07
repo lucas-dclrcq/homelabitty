@@ -11,6 +11,7 @@ spec:
   secretKey: key
   models:
     - deepseek-flash
+    - voyage-4
   maxBudget: "10"
   budgetDuration: 30d
   maxParallelRequests: 4

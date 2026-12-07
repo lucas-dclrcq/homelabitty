@@ -34,6 +34,9 @@ spec:
               OIDC_REDIRECT_URI: https://finances.hoohoot.xyz/auth/openid_connect/callback
               OPENAI_URI_BASE: http://litellm.ai.svc.cluster.local:4000/v1
               OPENAI_MODEL: deepseek-flash
+              VECTOR_STORE_PROVIDER: pgvector
+              EMBEDDING_MODEL: voyage-4
+              EMBEDDING_DIMENSIONS: "1024"
               SMTP_ADDRESS: "smtp-relay.infrastructure.svc.cluster.local"
               SMTP_PORT: "2525"
               EMAIL_SENDER: "finances@hoohoot.org"
