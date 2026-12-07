@@ -1,0 +1,29 @@
+---
+apiVersion: authentik.starry.blue/v1alpha1
+kind: AuthentikApplication
+metadata:
+  name: infinity-generator
+spec:
+  slug: infinity-generator
+  name: Infinity Generator
+  launchURL: https://infinity-generator.hoohoot.org
+  group: Misc
+  adopt: IfMatch
+  provider:
+    flows:
+      authorization:
+        slug: default-provider-authorization-implicit-consent
+      invalidation:
+        slug: default-provider-invalidation-flow
+    proxy:
+      forwardAuthSingle:
+        externalHost: https://infinity-generator.hoohoot.org
+      interceptHeaderAuth: true
+      accessTokenValidity: hours=24
+      refreshTokenValidity: days=30
+      outpost:
+        name: Oauth2 Proxy Outpost
+  access:
+    rules:
+      - group:
+          name: Hoohoot Users
