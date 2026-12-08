@@ -18,10 +18,6 @@ talosconfig
 .bin
 # Ansible
 .venv*
-# Taskfile
-.task
-# Brew
-Brewfile.lock.json
 # intellij
 .idea
 .idea/**

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GitOps homelab repository managing a Talos Linux Kubernetes cluster ("hoohoot") via Flux CD. All changes are deployed by pushing to `main` — Flux reconciles the Git state to the cluster.
 
-The source of truth is `hoohoot/homelabitty` on the in-cluster Forgejo (`git.hoohoot.org`); Flux pulls it over SSH with a read-only deploy key, as `ssh://git@git.hoohoot.org/...` with source-controller pinning `git.hoohoot.org` to the `forgejo-ssh` LoadBalancer IP (`192.168.42.50`) so traffic skips the gateway; the URL must stay on `git.hoohoot.org` for konflate to recognise the cluster source as the repository under review. `github.com/lucas-dclrcq/homelabitty` is a push mirror fed by Forgejo, used by Flux only at bootstrap or break-glass (`kubernetes/bootstrap/flux-source`, `task flux:source-github` / `task flux:source-forgejo`). PRs and Renovate live on Forgejo.
+The source of truth is `hoohoot/homelabitty` on the in-cluster Forgejo (`git.hoohoot.org`); Flux pulls it over SSH with a read-only deploy key, as `ssh://git@git.hoohoot.org/...` with source-controller pinning `git.hoohoot.org` to the `forgejo-ssh` LoadBalancer IP (`192.168.42.50`) so traffic skips the gateway; the URL must stay on `git.hoohoot.org` for konflate to recognise the cluster source as the repository under review. `github.com/lucas-dclrcq/homelabitty` is a push mirror fed by Forgejo, used by Flux only at bootstrap or break-glass (`kubernetes/bootstrap/flux-source`, `just flux source-github` / `just flux source-forgejo`). PRs and Renovate live on Forgejo.
 
 ## Common Commands
 
@@ -99,9 +99,9 @@ Each namespace directory has a `kustomization.yaml` that includes the `common` c
 
 Node configs are minijinja templates in `talos/` (`cluster.yaml.j2` + role + `nodes/<role>/<node>.yaml.j2`), layered with `talosctl machineconfig patch` and fed secrets from `talos/talsecret.sops.yaml` at render time. Use `just talos render-config <node>` to inspect, `just talos apply-node <node>` to apply; see `talos/README.md`.
 
-### Templating
+### Task Runner
 
-`task configure` runs Makejinja (config: `.minijinja.toml`) to render `.yaml.j2` templates using `config.yaml` values, then encrypts secrets with SOPS and validates with kubeconform. This is for bootstrap/initial setup — runtime config uses Flux's `postBuild` substitution.
+`just` is the only task runner (pinned with the other tools in `.mise.toml`). Root `.justfile` wires the modules: `flux` (deploy key, bootstrap, source-github/source-forgejo, reconcile), `sops` (age-keygen, encrypt), `kube` (`just kube test` renders every Kustomization/HelmRelease with flate), `sync`, `rook`, `talos`, `ansible`. `.minijinja.toml` configures `minijinja-cli` for the Talos templates.
 
 ### Renovate
 

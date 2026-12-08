@@ -422,7 +422,7 @@ Verify every item before finishing:
 ## Step 6: Validate
 
 - `yamlfmt` — YAML formatting (auto-run by the `pre-commit` lefthook hook on staged `*.yaml` files).
-- `task kubernetes:kubeconform` — validate rendered manifests against their CRD schemas.
+- `just kube test` — render every Flux Kustomization and HelmRelease with flate.
 - Commits use **Conventional Commits** (enforced by commitlint). Use e.g. `feat(<app-name>): deploy`.
 
 ---

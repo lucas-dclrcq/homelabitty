@@ -1,10 +1,10 @@
 # IMPORTANT: This file is not tracked by flux and should never be. It is applied
-# by `task flux:bootstrap` (fresh cluster) and `task flux:source-github`
+# by `just flux bootstrap` (fresh cluster) and `just flux source-github`
 # (break-glass): the Flux config from ../../flux/config, with the cluster source
 # pointed at the GitHub mirror, because the Forgejo instance that normally
 # serves the repo runs inside this very cluster. The reconcile-disabled
 # annotation stops the `cluster` Kustomization from flipping the source back to
-# Forgejo; `task flux:source-forgejo` removes it once Forgejo is healthy.
+# Forgejo; `just flux source-forgejo` removes it once Forgejo is healthy.
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization

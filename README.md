@@ -41,13 +41,16 @@ _... managed with Flux, Renovate, and GitHub Actions_ 🤖
 ## 🚀 Bootstrap
 
 1. Setup talos nodes: `just talos apply-node <node> --insecure` for each node, then `talosctl bootstrap`
-2. Push private key: `task flux:github-deploy-key`
-3. Setup Flux : `task flux:bootstrap` (syncs from the GitHub mirror, since Forgejo runs inside the cluster)
-4. Once Forgejo is restored and serves `hoohoot/homelabitty`: `task flux:source-forgejo`
+2. Push the GitHub mirror deploy key: `just flux deploy-key`
+3. Setup Flux: `just flux bootstrap` (syncs from the GitHub mirror, since Forgejo runs inside the cluster)
+4. Once Forgejo is restored and serves `hoohoot/homelabitty`: `just flux source-forgejo`
 
 The source of truth is [Forgejo](https://git.hoohoot.org/hoohoot/homelabitty); GitHub is a read-only push mirror.
 If Forgejo is down and Flux needs a fix to bring it back, push the fix to GitHub directly, run
-`task flux:source-github` (break-glass), then push the same commit to Forgejo and run `task flux:source-forgejo`.
+`just flux source-github` (break-glass), then push the same commit to Forgejo and run `just flux source-forgejo`.
+
+All operational recipes live in [just](https://just.systems) modules (`.just/`, `talos/mod.just`, `ansible/mod.just`);
+tools are pinned by [mise](https://mise.jdx.dev). Run `just` to list the modules and `just --list <module>` for their recipes.
 
 ## 🛠️ Talos and Kubernetes Maintenance
 

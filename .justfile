@@ -21,6 +21,12 @@ mod talos 'talos/mod.just'
 [doc('Rook Ceph Recipes')]
 mod rook '.just/rook.just'
 
+[doc('Flux Recipes')]
+mod flux '.just/flux.just'
+
+[doc('Sops Recipes')]
+mod sops '.just/sops.just'
+
 [private]
 default:
     just --list
