@@ -42,6 +42,14 @@ spec:
           # this is fixed upstream.
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100"
+        mon:
+          # The mon memory autotune sizes the OSDMonitor osdmap caches and the
+          # KV/rocksdb cache from the container memory limit, which budgeted
+          # ~1937MiB of cache under the current 2Gi limit: no headroom left, so
+          # the mons grow until they are OOMKilled. Cap the budget the autotune
+          # works from (1GiB, value in bytes as the option type is size) rather
+          # than raising the limit, which would raise the autotuned caches too.
+          mon_memory_target: "1073741824"
       crashCollector:
         disable: false
       security:
