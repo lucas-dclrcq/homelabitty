@@ -18,6 +18,7 @@ spec:
     inline: |-
       module.exports = {
         gitUrl: "endpoint",
+        gitAuthor: "Renovate Bot <renovate@noreply.git.hoohoot.org>",
         hostRules: [
           {
             matchHost: "docker.hoohoot.org",
