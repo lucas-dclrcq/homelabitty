@@ -7,7 +7,7 @@
     "local>hoohoot/homelabitty//.renovate/overrides.json5",
     ":timezone(Europe/Paris)",
   ],
-  gitAuthor: "DanieloBot <danielobot@ldclrcq.top>",
+  gitAuthor: "Renovate <renovate@noreply.git.hoohoot.org>",
   dependencyDashboard: {
     title: "Renovate Dashboard 🤖",
   },
