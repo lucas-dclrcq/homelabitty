@@ -22,7 +22,7 @@ spec:
               repository: ghcr.io/silo-server/silo-server
               # renovate: the plain build-* tags are now the omnibus (s6/PostgreSQL/Redis)
               # image, which needs root; track the base variant published as <sha>-base
-              tag: 121149c6f5ed4f28ace83b300b346f419d68f425-base@sha256:6c01e631d9e612837e5f2deee36496d05a60c184ff90bf6642d713ab12a2d590
+              tag: 0a2b4f137c2aceb3753c96048aff3691e55988d2-base@sha256:b0a8ed8aa96ec67e513a174b59ec83bd75c09a14da4f0f4e2c9ccfcd76839cd9
 
             env:
               TZ: Europe/Paris
