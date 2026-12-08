@@ -42,6 +42,15 @@ spec:
           # this is fixed upstream.
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100"
+        mon:
+          # The mon autotune sizes its osdmap and KV/rocksdb caches from the
+          # container memory limit, leaving no headroom for rocksdb and the
+          # allocator. The mons keep re-encoding and caching new osdmap epochs
+          # (~1.4/s, map content unchanged), so their footprint creeps past the
+          # limit and they get OOMKilled. Pin the autotune to an explicit 2GiB
+          # target, half of the 4Gi limit, so the caches are trimmed against a
+          # budget that keeps headroom.
+          mon_memory_target: "2147483648"
       crashCollector:
         disable: false
       security:
@@ -106,7 +115,10 @@ spec:
             cpu: 50m
             memory: 1Gi
           limits:
-            memory: 2Gi
+            # The mon osdmap caches plus rocksdb/allocator overhead exceed 2Gi;
+            # give the daemon enough room to survive its store growth while the
+            # mon_memory_target above keeps the caches bounded.
+            memory: 4Gi
         osd:
           requests:
             cpu: 500m
