@@ -20,7 +20,7 @@ Goal: replace Rook Ceph with [miroir](https://miroir.home-operations.com/)
 
 **A. kopiur-managed (`components/kopiur`)** – migrated by restore from backup:
 
-- RWO (41): ai/hermes; default/{bambuddy, bichon, bookman, bookman-basemap, bookman-meilisearch, endurain, kalimba, mealie, mindwtr, onlyoffice, outline, rustical, trilium, vaultwarden, vikunja, wallabag}; development/forgejo; downloads/{bazarr, brrpolice, droppedneedle, lidarr, pinchflat, radarr, recyclarr, sabnzbd, slskd, sonarr, sonarr-anime}; home/{esphome, home-assistant}; matrix/{mautrix-discord, mautrix-facebook, mautrix-instagram, mautrix-whatsapp, synapse}; media/{audiobookshelf, bookorbit, jellyfin, jellyseerr, navidrome, silo, silo-meilisearch, tdarr, the-elder-scrobz}
+- RWO (41): ai/hermes; default/{bambuddy, bichon, endurain, kalimba, mealie, mindwtr, onlyoffice, outline, rustical, trilium, vaultwarden, vikunja, wallabag}; development/forgejo; friends/{bookman, bookman-basemap, bookman-meilisearch}; downloads/{bazarr, brrpolice, droppedneedle, lidarr, pinchflat, radarr, recyclarr, sabnzbd, slskd, sonarr, sonarr-anime}; home/{esphome, home-assistant}; matrix/{mautrix-discord, mautrix-facebook, mautrix-instagram, mautrix-whatsapp, synapse}; media/{audiobookshelf, bookorbit, jellyfin, jellyseerr, navidrome, silo, silo-meilisearch, tdarr, the-elder-scrobz}
 - RWX (4): auth/authentik, default/opencloud, downloads/qbittorrent, home/zigbee2mqtt
 
 **B. Not covered by kopiur** – migrated by copy job:

@@ -4,7 +4,7 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app infinity-generator
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -18,7 +18,7 @@ spec:
   dependsOn:
     - name: envoy-gateway
       namespace: network
-  path: ./kubernetes/apps/default/infinity-generator/app
+  path: ./kubernetes/apps/friends/infinity-generator/app
   prune: true
   sourceRef:
     kind: GitRepository

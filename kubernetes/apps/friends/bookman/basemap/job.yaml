@@ -7,7 +7,7 @@
 #
 # The Job spec is immutable in Kubernetes. Changing it (or deleting it to
 # rebuild the basemap) means removing the object and letting Flux recreate it:
-#   kubectl -n default delete job bookman-basemap
+#   kubectl -n friends delete job bookman-basemap
 apiVersion: batch/v1
 kind: Job
 metadata:

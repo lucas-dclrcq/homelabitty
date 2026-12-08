@@ -4,7 +4,7 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app bookman
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -12,6 +12,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
+    - ../../../../components/kopiur-identity
   dependsOn:
     - name: external-secrets-stores
       namespace: external-secrets
@@ -20,8 +21,8 @@ spec:
     - name: envoy-gateway
       namespace: network
     - name: bookman-meilisearch
-      namespace: default
-  path: ./kubernetes/apps/default/bookman/app
+      namespace: friends
+  path: ./kubernetes/apps/friends/bookman/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -34,13 +35,14 @@ spec:
       APP: *app
       # Raw provider payloads (for replay) and the geocode cache, see BUILD_DIR.
       KOPIUR_CAPACITY: 5Gi
+      KOPIUR_IDENTITY_HOSTNAME: default
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app bookman-meilisearch
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -48,12 +50,13 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
+    - ../../../../components/kopiur-identity
   dependsOn:
     - name: external-secrets-stores
       namespace: external-secrets
     - name: envoy-gateway
       namespace: network
-  path: ./kubernetes/apps/default/bookman/meilisearch
+  path: ./kubernetes/apps/friends/bookman/meilisearch
   prune: true
   sourceRef:
     kind: GitRepository
@@ -71,17 +74,18 @@ spec:
       APP: *app
       # The directory index carries the Mistral embeddings.
       KOPIUR_CAPACITY: 10Gi
+      KOPIUR_IDENTITY_HOSTNAME: default
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 # A throwaway mail sink for this test deployment: BookMan sends campaign mail
 # here (set the SMTP URL runtime setting to
-# `smtp://bookman-mailpit.default.svc.cluster.local:1025`) so nothing reaches a
+# `smtp://bookman-mailpit.friends.svc.cluster.local:1025`) so nothing reaches a
 # real relay. The web UI is public, behind Authentik forward-auth.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app bookman-mailpit
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -92,7 +96,7 @@ spec:
   dependsOn:
     - name: envoy-gateway
       namespace: network
-  path: ./kubernetes/apps/default/bookman/mailpit
+  path: ./kubernetes/apps/friends/bookman/mailpit
   prune: true
   sourceRef:
     kind: GitRepository
@@ -113,7 +117,7 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app bookman-basemap
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -121,7 +125,8 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
-  path: ./kubernetes/apps/default/bookman/basemap
+    - ../../../../components/kopiur-identity
+  path: ./kubernetes/apps/friends/bookman/basemap
   prune: true
   sourceRef:
     kind: GitRepository
@@ -135,13 +140,14 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 20Gi
+      KOPIUR_IDENTITY_HOSTNAME: default
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app bookman-martin
-  namespace: &namespace default
+  namespace: &namespace friends
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -151,8 +157,8 @@ spec:
     - name: envoy-gateway
       namespace: network
     - name: bookman-basemap
-      namespace: default
-  path: ./kubernetes/apps/default/bookman/martin
+      namespace: friends
+  path: ./kubernetes/apps/friends/bookman/martin
   prune: true
   sourceRef:
     kind: GitRepository

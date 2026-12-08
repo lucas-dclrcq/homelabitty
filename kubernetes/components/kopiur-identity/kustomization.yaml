@@ -1,0 +1,33 @@
+---
+# Pins the kopia identity of an app that moved namespace to the one its
+# snapshots were recorded under (<app>@<KOPIUR_IDENTITY_HOSTNAME>:/data), so the
+# claim in the new namespace is restored from the existing lineage and later
+# snapshots keep deduplicating against it. List it after ../kopiur.
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      group: kopiur.home-operations.com
+      kind: SnapshotPolicy
+    patch: |-
+      - op: add
+        path: /spec/identity
+        value:
+          hostname: "${KOPIUR_IDENTITY_HOSTNAME}"
+  - target:
+      group: kopiur.home-operations.com
+      kind: Restore
+    patch: |-
+      - op: add
+        path: /spec/repository
+        value:
+          kind: ClusterRepository
+          name: truenas
+      - op: replace
+        path: /spec/source
+        value:
+          identity:
+            username: "${APP}"
+            hostname: "${KOPIUR_IDENTITY_HOSTNAME}"
+            sourcePath: /data

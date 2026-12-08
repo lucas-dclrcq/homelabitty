@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: friends
+components:
+  - ../../components/common
+  - ../../components/policy-baseline
+resources:
+  - ./bookman/ks.yaml
+  - ./infinity-generator/ks.yaml
+  - ./naughty-list/ks.yaml

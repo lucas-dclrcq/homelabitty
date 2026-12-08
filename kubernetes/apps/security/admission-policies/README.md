@@ -31,7 +31,7 @@ components:
 
 Enrolled — the complement of the network-policy exemption list
 (`kube-system/cilium/netpols/platform/system-namespaces.yaml`): ai, auth, default, development,
-downloads, home, infrastructure, matrix, media, network, observability,
+downloads, friends, home, infrastructure, matrix, media, network, observability,
 security, vault. The system namespaces (kube-system, flux-system, rook-ceph,
 cert-manager, external-secrets, kopiur-system, openebs-system, system-upgrade)
 are **not** enrolled on purpose: they run the privileged workloads that make

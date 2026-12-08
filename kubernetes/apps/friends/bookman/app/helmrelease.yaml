@@ -28,7 +28,7 @@ spec:
               APP_BASE_URL: "https://bookman.hoohoot.org"
               DEV_AUTH_ENABLED: "false"
 
-              MEILI_URL: http://bookman-meilisearch.default.svc.cluster.local:7700
+              MEILI_URL: http://bookman-meilisearch.friends.svc.cluster.local:7700
 
               BUILD_DIR: /var/lib/bookman/build
               BOOKMAN_PROVIDER_MODE: live

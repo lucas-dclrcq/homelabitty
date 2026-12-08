@@ -13,7 +13,6 @@ resources:
   - ./wallabag/ks.yaml
   - ./immich/ks.yaml
   - ./homelab-manager/ks.yaml
-  - ./infinity-generator/ks.yaml
   - ./outline/ks.yaml
   - ./vikunja/ks.yaml
   - ./rustical/ks.yaml
@@ -25,10 +24,8 @@ resources:
   - ./mealie/ks.yaml
   - ./kalimba/ks.yaml
   - ./trilium/ks.yaml
-  - ./bookman/ks.yaml
   - ./endurain/ks.yaml
   - ./mindwtr/ks.yaml
   - ./sure/ks.yaml
   - ./sure-transaction-splitter/ks.yaml
   - ./monica/ks.yaml
-  - ./naughty-list/ks.yaml
