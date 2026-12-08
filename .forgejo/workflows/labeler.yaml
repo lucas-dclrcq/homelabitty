@@ -15,6 +15,7 @@ jobs:
       TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR: ${{ github.event.pull_request.number }}
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      NAMESPACE_COLOR: 5319e7
     steps:
       - name: Label pull request
         shell: bash
@@ -46,12 +47,35 @@ jobs:
             done < <(jq -r --arg l "${label}" '.[$l][]' labeler.json)
           done < <(jq -r 'keys[]' labeler.json)
 
+          mapfile -t namespaces < <(printf '%s\n' "${files[@]}" | sed -nE 's#^kubernetes/apps/([^/]+)/.*#\1#p' | sort -u)
+          wanted+=("${namespaces[@]/#/namespace/}")
+
           if [[ ${#wanted[@]} -eq 0 ]]; then
             echo "No matching labels"
             exit 0
           fi
 
-          ids=$(api "${API}/labels?limit=100" \
-            | jq -c --args '[.[] | select(.name as $n | $ARGS.positional | index($n)) | .id]' "${wanted[@]}")
+          labels() {
+            local page=1 batch
+            while :; do
+              batch=$(api "${API}/labels?limit=50&page=${page}")
+              [[ $(jq 'length' <<< "${batch}") -eq 0 ]] && break
+              jq -c '.[]' <<< "${batch}"
+              page=$((page + 1))
+            done
+          }
+
+          labels | jq -s '.' > labels.json
+          for ns in "${namespaces[@]}"; do
+            name="namespace/${ns}"
+            if ! jq -e --arg n "${name}" 'any(.[]; .name == $n)' labels.json > /dev/null; then
+              echo "Creating ${name}"
+              api -X POST "${API}/labels" \
+                -d "$(jq -nc --arg n "${name}" --arg c "#${NAMESPACE_COLOR}" '{name: $n, color: $c, description: "Changes under kubernetes/apps/\($n | ltrimstr("namespace/"))"}')" > /dev/null
+            fi
+          done
+          [[ ${#namespaces[@]} -gt 0 ]] && labels | jq -s '.' > labels.json
+
+          ids=$(jq -c --args '[.[] | select(.name as $n | $ARGS.positional | index($n)) | .id]' "${wanted[@]}" < labels.json)
           echo "Adding labels: ${wanted[*]}"
           api -X POST "${API}/issues/${PR}/labels" -d "{\"labels\": ${ids}}" > /dev/null

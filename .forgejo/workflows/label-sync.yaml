@@ -44,4 +44,4 @@ jobs:
           while IFS= read -r stale; do
             echo "Deleting $(jq -r '.name' <<< "${stale}")"
             api -X DELETE "${API}/labels/$(jq -r '.id' <<< "${stale}")" > /dev/null
-          done < <(jq -c --slurpfile d desired.json '.[] | select(.name as $n | $d[0] | map(.name) | index($n) | not)' current.json)
+          done < <(jq -c --slurpfile d desired.json '.[] | select(.name | startswith("namespace/") | not) | select(.name as $n | $d[0] | map(.name) | index($n) | not)' current.json)
