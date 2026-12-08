@@ -13,6 +13,9 @@ spec:
       namespace: downloads
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
+      namespace: friends
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
       namespace: kopiur-system
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
