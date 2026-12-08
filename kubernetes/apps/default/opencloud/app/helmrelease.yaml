@@ -53,7 +53,7 @@ spec:
           app:
             image:
               repository: opencloudeu/opencloud-rolling
-              tag: "9.2.0"
+              tag: "9.3.0@sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278"
             command: ["/bin/sh", "-c", "opencloud init || true; opencloud server"]
             env:
               OC_URL: "https://drive.hoohoot.org"
