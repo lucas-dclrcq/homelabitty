@@ -27,6 +27,9 @@ mod flux '.just/flux.just'
 [doc('Sops Recipes')]
 mod sops '.just/sops.just'
 
+[doc('Vault Recipes')]
+mod vault '.just/vault.just'
+
 [private]
 default:
     just --list
