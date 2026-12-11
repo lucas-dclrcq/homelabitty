@@ -7,5 +7,6 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
   - ./clusterrolebinding.yaml
+  - ./role.yaml
   - ./httproute.yaml
   - ./ciliumclusterwidenetworkpolicy.yaml
