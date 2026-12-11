@@ -56,6 +56,11 @@ spec:
     tcpRoute:
       enabled: false
 
+    signing:
+      enabled: true
+      ssh:
+        existingSecret: forgejo-secret
+
     gitea:
       admin:
         username: ""
@@ -94,6 +99,15 @@ spec:
           DEFAULT_REPO_UNITS: repo.code,repo.releases,repo.issues,repo.pulls,repo.actions
           DISABLED_REPO_UNITS: repo.ext_wiki,repo.ext_issues
           ROOT: /data/git/repositories
+        repository.signing:
+          FORMAT: ssh
+          SIGNING_KEY: /data/git/.ssh-signing/key.pub
+          SIGNING_NAME: Forgejo
+          SIGNING_EMAIL: git@hoohoot.org
+          INITIAL_COMMIT: always
+          CRUD_ACTIONS: always
+          MERGES: always
+          WIKI: always
         repository.pull-request:
           DEFAULT_MERGE_STYLE: squash
         lfs:
