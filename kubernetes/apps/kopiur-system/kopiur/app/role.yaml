@@ -22,3 +22,41 @@ subjects:
   - apiGroup: rbac.authorization.k8s.io
     kind: User
     name: kopiur-ui-anonymous
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kopiur-ui-doctor
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kopiur-ui-doctor
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: kopiur-ui-anonymous
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kopiur-ui-webhook-probe
+rules:
+  - apiGroups: ["kopiur.home-operations.com"]
+    resources: ["snapshotpolicies"]
+    verbs: ["create"]
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kopiur-ui-webhook-probe
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kopiur-ui-webhook-probe
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: kopiur-ui-anonymous
