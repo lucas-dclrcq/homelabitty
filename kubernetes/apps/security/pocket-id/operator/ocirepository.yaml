@@ -10,7 +10,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.16.3
+    tag: 1.0.0
+    digest: sha256:de98cf49e48c49a0959f511a0593823354699219b150f2a47a49117520685837
   url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
   verify:
     provider: cosign
