@@ -12,7 +12,7 @@ metadata:
   name: echo-server
 spec:
   name: Echo Server
-  description: Gateway-level OIDC test target
+  notes: Gateway-level OIDC test target
   instanceSelector:
     matchLabels:
       app.kubernetes.io/name: pocket-id

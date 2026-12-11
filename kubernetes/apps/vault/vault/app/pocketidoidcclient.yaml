@@ -5,7 +5,7 @@ metadata:
   name: vault
 spec:
   name: Vault
-  description: Secrets management
+  notes: Secrets management
   clientID: vault
   instanceSelector:
     matchLabels:

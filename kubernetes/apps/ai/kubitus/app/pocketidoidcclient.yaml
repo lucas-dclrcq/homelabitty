@@ -5,7 +5,7 @@ metadata:
   name: kubitus
 spec:
   name: Kubitus
-  description: Kubitus SRE agent
+  notes: Kubitus SRE agent
   clientID: kubitus
   instanceSelector:
     matchLabels:

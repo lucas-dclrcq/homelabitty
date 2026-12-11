@@ -35,8 +35,9 @@ spec:
     tls: none
 
   emailNotifications:
-    oneTimeAccessAsAdmin: true
-    oneTimeAccessAsUnauthenticated: true
+    loginCodes: enabled
+
+  uiConfigDisabled: true
 
   route:
     enabled: true

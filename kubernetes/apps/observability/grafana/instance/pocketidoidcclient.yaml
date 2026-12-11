@@ -5,7 +5,7 @@ metadata:
   name: grafana
 spec:
   name: Grafana
-  description: Dashboards and observability
+  notes: Dashboards and observability
   clientID: grafana
   instanceSelector:
     matchLabels:

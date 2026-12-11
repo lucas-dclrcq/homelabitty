@@ -5,7 +5,7 @@ metadata:
   name: silo
 spec:
   name: Silo
-  description: Media server
+  notes: Media server
   clientID: silo
   instanceSelector:
     matchLabels:

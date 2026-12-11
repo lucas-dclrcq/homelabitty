@@ -5,7 +5,7 @@ metadata:
   name: sure
 spec:
   name: Finances
-  description: Sure personal finance
+  notes: Sure personal finance
   instanceSelector:
     matchLabels:
       app.kubernetes.io/name: pocket-id
