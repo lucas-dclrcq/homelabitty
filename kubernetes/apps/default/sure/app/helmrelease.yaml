@@ -50,6 +50,7 @@ spec:
               OPENAI_REQUEST_TIMEOUT: "180"
               RAILS_MAX_THREADS: "5"
               RAILS_AI_MAX_THREADS: "2"
+              MALLOC_ARENA_MAX: "2"
               OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:
@@ -99,9 +100,9 @@ spec:
             resources:
               requests:
                 cpu: 50m
-                memory: 512Mi
-              limits:
                 memory: 1Gi
+              limits:
+                memory: 2Gi
       worker:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -116,9 +117,9 @@ spec:
             resources:
               requests:
                 cpu: 50m
-                memory: 512Mi
-              limits:
                 memory: 1Gi
+              limits:
+                memory: 2Gi
 
     defaultPodOptions:
       labels:
