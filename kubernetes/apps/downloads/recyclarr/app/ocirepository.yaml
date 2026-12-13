@@ -10,5 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 9.0.0
+    tag: 9.1.0
+    digest: sha256:60f34520f30cef8007427722355a526297d8dc6971b5adaf94e0d3e2073ae1bc
   url: oci://ghcr.io/recyclarr/charts/recyclarr
