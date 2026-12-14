@@ -17,6 +17,8 @@ spec:
       namespace: infrastructure
     - name: litellm
       namespace: ai
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/kritika-system/kritika/app
   prune: true
   sourceRef:

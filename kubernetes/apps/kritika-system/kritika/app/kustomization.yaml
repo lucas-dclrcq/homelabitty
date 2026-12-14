@@ -7,5 +7,6 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./litellmvirtualkey.yaml
   - ./externalsecret.yaml
+  - ./pocketidoidcclient.yaml
   - ./objectbucketclaim.yaml
   - ./helmrelease.yaml

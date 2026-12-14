@@ -1,0 +1,26 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kritika
+spec:
+  name: Kritika
+  notes: Kritika AI pull request reviewer dashboard
+  clientID: kritika
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://kritika.hoohoot.org
+  callbackUrls:
+    - https://kritika.hoohoot.org/auth/callback/oidc
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+    - name: developers
+      namespace: security
+  secret:
+    name: kritika-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

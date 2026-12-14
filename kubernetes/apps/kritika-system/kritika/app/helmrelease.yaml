@@ -25,6 +25,14 @@ spec:
       auth:
         admin:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
+        oidc:
+          name: Pocket ID
+          issuer: https://id.hoohoot.org
+          clientId: kritika
+          clientSecret: { env: KRITIKA_OIDC_CLIENT_SECRET }
+          scopes: [openid, email, profile, groups]
+          rolesClaim: groups
+          roleMappingExpr: '"admins" in roles ? "admin" : ("developers" in roles ? "member" : "")'
       review:
         model: litellm/openrouter-deepseek-flash
         fallback: litellm/deepseek-flash
@@ -64,6 +72,11 @@ spec:
           secretKeyRef:
             name: kritika-litellm
             key: key
+      KRITIKA_OIDC_CLIENT_SECRET:
+        valueFrom:
+          secretKeyRef:
+            name: kritika-oidc
+            key: client-secret
     envFrom:
       - secretRef:
           name: kritika-secret
