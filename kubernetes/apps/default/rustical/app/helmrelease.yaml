@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lennart-k/rustical
-              tag: 0.20.1@sha256:516985c734c6b159279199a28bf80e11bc3f61761fcfb9bbeeabe9086bcf9f28
+              tag: 0.20.2@sha256:b11112562444e3eb765c8b692d5799e535d98446ff75f0583a2d9d350468cb71
 
             env:
               RUSTICAL_TRACING__ENDPOINT: http://vtsingle-vmks.observability.svc.cluster.local:4317
