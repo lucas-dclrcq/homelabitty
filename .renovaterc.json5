@@ -100,6 +100,16 @@
       minimumGroupSize: 5,
     },
     {
+      description: "Mindwtr Group",
+      groupName: "mindwtr",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/dongdongbh/mindwtr-cloud", "ghcr.io/dongdongbh/mindwtr-app"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
+    },
+    {
       description: "Mise Tools Group",
       matchManagers: ["mise"],
       matchDepNames: ["!node", "!oxfmt"],
