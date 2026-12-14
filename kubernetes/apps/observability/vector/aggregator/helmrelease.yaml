@@ -50,11 +50,6 @@ spec:
           type: vector
           address: 0.0.0.0:6000
           version: "2"
-          # Without this the source answers the sender as soon as the event is
-          # in the pipeline, so the agent's disk buffer drops what the
-          # elasticsearch sink never managed to write.
-          acknowledgements:
-            enabled: true
         internal_metrics:
           type: internal_metrics
       transforms:
