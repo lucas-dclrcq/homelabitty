@@ -42,6 +42,13 @@ spec:
           # this is fixed upstream.
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100"
+        mon:
+          # The cluster log level defaults to debug, so the mon store scrub
+          # results ("scrub ok on ..."), every osdmap epoch and every pgmap
+          # version are persisted in logm and retained in memory. Each mon then
+          # grows ~100Mi/day until its 2Gi limit and is OOMKilled every ~2.5
+          # weeks. Keep only info and above in the cluster log.
+          mon_cluster_log_level: "info"
       crashCollector:
         disable: false
       security:
