@@ -42,6 +42,16 @@ spec:
           # this is fixed upstream.
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100"
+        mon:
+          # Ceph auto-sizes the mon OSD-map + KV (RocksDB) cache budget to 47.5% of
+          # the container memory limit (cache_size 1020054731 at a 2Gi limit), which
+          # is far more than this small cluster needs. With the RocksDB store
+          # overhead on top of that budget, RSS still creeps up to the limit and the
+          # mon is OOMKilled ~2-3 weeks after each restart. Pin the cache budget
+          # instead of letting it scale with the limit; the limit is raised for the
+          # RocksDB compaction/scrub and allocator headroom. Stopgap until Rook Ceph
+          # is replaced by miroir (docs/migrations/rook-ceph-to-miroir.md).
+          mon_memory_target: "536870912"
       crashCollector:
         disable: false
       security:
@@ -106,7 +116,7 @@ spec:
             cpu: 50m
             memory: 1Gi
           limits:
-            memory: 2Gi
+            memory: 4Gi
         osd:
           requests:
             cpu: 500m
