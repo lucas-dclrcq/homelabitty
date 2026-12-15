@@ -29,10 +29,29 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/bazarr
-              tag: 1.6.2@sha256:6c40dfa683f767d28d1dc502837ed0a5a57682a84231f03e704e2b3f61b25a46
+              tag: 1.6.3@sha256:5afbb62d26aab61e98f0e238176d0d0e06618c17f48e02a7c201262de2bfe1a9
 
             env:
               TZ: "Europe/Paris"
+              DYNACONF_GENERAL__ALLOWED_HOSTS: '["bazarr.hoohoot.xyz"]'
+              DYNACONF_AUTH__TYPE: oidc
+              DYNACONF_AUTH__OIDC_ISSUER: "https://sso.hoohoot.org/application/o/bazarr/"
+              DYNACONF_AUTH__OIDC_REDIRECT_URI: "https://bazarr.hoohoot.xyz/auth/oidc/callback"
+              DYNACONF_AUTH__OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: bazarr-oidc
+                    key: client-id
+              DYNACONF_AUTH__OIDC_ALLOWED_SUBJECTS:
+                valueFrom:
+                  secretKeyRef:
+                    name: bazarr-oidc
+                    key: allowed-subjects
+              BAZARR_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: bazarr-oidc
+                    key: client-secret
 
             envFrom:
               - secretRef:
@@ -46,6 +65,9 @@ spec:
                   httpGet:
                     path: /health
                     port: &port 6767
+                    httpHeaders:
+                      - name: Host
+                        value: bazarr.hoohoot.xyz
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1
@@ -62,6 +84,9 @@ spec:
                   httpGet:
                     path: /health
                     port: *port
+                    httpHeaders:
+                      - name: Host
+                        value: bazarr.hoohoot.xyz
                   initialDelaySeconds: 0
                   periodSeconds: 5
                   timeoutSeconds: 1

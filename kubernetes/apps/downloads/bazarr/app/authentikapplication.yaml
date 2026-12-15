@@ -17,7 +17,7 @@ spec:
     oauth2:
       clientType: Confidential
       redirectURIs:
-        - url: "https://bazarr.hoohoot.xyz/oauth/callback"
+        - url: "https://bazarr.hoohoot.xyz/auth/oidc/callback"
           matchingMode: Strict
           type: Authorization
       scopes:
@@ -35,6 +35,9 @@ spec:
       subjectMode: HashedUserID
       issuerMode: PerProvider
       includeClaimsInIDToken: true
+      credentials:
+        secretRef:
+          name: bazarr-oidc
   access:
     rules:
       - group:

@@ -6,5 +6,6 @@ resources:
   - ./authentikapplication.yaml
   - ./ocirepository.yaml
   - ./externalsecret.yaml
+  - ./oidc-externalsecret.yaml
   - ./helmrelease.yaml
   - ./probes.yaml
