@@ -8,3 +8,9 @@ spec:
   users:
     userRefs:
       - name: lucasd
+      - name: jacquesdurand
+      - name: serge
+      - name: oknozor
+      - name: charles
+      - name: the-gamble
+      - name: alex

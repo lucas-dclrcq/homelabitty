@@ -9,3 +9,4 @@ resources:
   - ./oknozor.yaml
   - ./charles.yaml
   - ./the-gamble.yaml
+  - ./alex.yaml
