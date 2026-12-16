@@ -5,6 +5,6 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-  - ./kanidmoauth2client.yaml
+  - ./pocketidoidcclient.yaml
   - ./securitypolicy.yaml
   - ./probes.yaml

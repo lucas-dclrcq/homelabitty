@@ -6,35 +6,20 @@ metadata:
 spec:
   oidc:
     provider:
-      issuer: https://idm.hoohoot.org/oauth2/openid/echo-server
-      authorizationEndpoint: https://idm.hoohoot.org/ui/oauth2
-      tokenEndpoint: https://idm.hoohoot.org/oauth2/token
+      issuer: https://id.hoohoot.org
+      authorizationEndpoint: https://id.hoohoot.org/authorize
+      tokenEndpoint: http://pocket-id.security.svc.cluster.local:1411/api/oidc/token
+      endSessionEndpoint: https://id.hoohoot.org/api/oidc/end-session
       backendRefs:
         - group: ""
           kind: Service
-          name: kanidm
+          name: pocket-id
           namespace: security
-          port: 8443
-      backendSettings:
-        healthCheck:
-          active:
-            type: HTTP
-            interval: 3s
-            timeout: 2s
-            unhealthyThreshold: 2
-            healthyThreshold: 1
-            http:
-              path: /status
-        retry:
-          numRetries: 2
-          retryOn:
-            triggers:
-              - connect-failure
-              - refused-stream
+          port: 1411
     clientIDRef:
-      name: echo-server-kanidm-oauth2-credentials
+      name: echo-server-oidc
     clientSecret:
-      name: echo-server-kanidm-oauth2-credentials
+      name: echo-server-oidc
     redirectURL: https://echo-server.hoohoot.org/oauth2/callback
     logoutPath: /logout
     scopes:
