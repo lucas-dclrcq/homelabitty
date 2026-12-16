@@ -8,6 +8,7 @@ components:
   - ../../components/policy-baseline
 resources:
   - ./admission-policies/ks.yaml
+  - ./kanidm/ks.yaml
   - ./pocket-id/ks.yaml
   - ./policy-reporter/ks.yaml
   - ./trivy/ks.yaml

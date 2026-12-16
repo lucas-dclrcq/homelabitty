@@ -8,6 +8,8 @@ GitOps homelab repository managing a Talos Linux Kubernetes cluster ("hoohoot") 
 
 The source of truth is `hoohoot/homelabitty` on the in-cluster Forgejo (`git.hoohoot.org`); Flux pulls it over SSH with a read-only deploy key, as `ssh://git@git.hoohoot.org/...` with source-controller pinning `git.hoohoot.org` to the `forgejo-ssh` LoadBalancer IP (`192.168.42.50`) so traffic skips the gateway; the URL must stay on `git.hoohoot.org` for konflate to recognise the cluster source as the repository under review. `github.com/lucas-dclrcq/homelabitty` is a push mirror fed by Forgejo, used by Flux only at bootstrap or break-glass (`kubernetes/bootstrap/flux-source`, `just flux source-github` / `just flux source-forgejo`). PRs and Renovate live on Forgejo.
 
+Kanidm persons and groups live in the private `hoohoot/homelabitty-identities` Forgejo repository (`GitRepository` `flux-system/homelabitty-identities`, applied by the `security/kanidm-identities` Kustomization), because this repository is mirrored publicly. Never commit people's names, usernames or addresses here.
+
 ## Common Commands
 
 ### Direct CLI

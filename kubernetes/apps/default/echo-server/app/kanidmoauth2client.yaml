@@ -1,0 +1,30 @@
+---
+# kaniop mints the credentials into echo-server-kanidm-oauth2-credentials, in this
+# namespace, so ./securitypolicy.yaml can reference it without a ReferenceGrant.
+# The aliases are the key names envoy gateway expects.
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: echo-server
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: security
+  displayname: Echo Server
+  description: Gateway-level OIDC test target
+  origin: https://echo-server.hoohoot.org
+  redirectUrl:
+    - https://echo-server.hoohoot.org/oauth2/callback
+  disableConsentPrompt: true
+  preferShortUsername: true
+  scopeMap:
+    - group: users
+      scopes:
+        - openid
+        - profile
+        - email
+  secretKeyAliases:
+    clientId:
+      - client-id
+    clientSecret:
+      - client-secret

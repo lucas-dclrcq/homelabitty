@@ -1,0 +1,14 @@
+---
+# Built-in dynamic group holding every person. Kanidm ships it requiring MFA;
+# `any` lets an account sign in with a password alone. The strictest policy among
+# an account's groups wins, so `admins` can still demand MFA.
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: all-persons
+spec:
+  kanidmRef:
+    name: kanidm
+  kanidmName: idm_all_persons
+  accountPolicy:
+    credentialTypeMinimum: any

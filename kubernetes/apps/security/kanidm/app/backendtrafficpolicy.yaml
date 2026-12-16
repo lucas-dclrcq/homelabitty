@@ -1,0 +1,40 @@
+---
+# Replication is eventually consistent and a login in progress only exists in the
+# memory of the replica that started it, so a browser has to stay on one replica.
+# The health check moves it to the other one well before Kubernetes notices a
+# dead node.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/envoyproxy/gateway/refs/heads/main/charts/gateway-helm/crds/generated/gateway.envoyproxy.io_backendtrafficpolicies.yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: kanidm
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kanidm
+  mergeType: StrategicMerge
+  loadBalancer:
+    type: ConsistentHash
+    consistentHash:
+      type: Cookie
+      cookie:
+        name: kanidm-replica
+        ttl: 24h
+        attributes:
+          SameSite: Lax
+  healthCheck:
+    active:
+      type: HTTP
+      interval: 3s
+      timeout: 2s
+      unhealthyThreshold: 2
+      healthyThreshold: 1
+      http:
+        path: /status
+  retry:
+    numRetries: 2
+    retryOn:
+      triggers:
+        - connect-failure
+        - refused-stream

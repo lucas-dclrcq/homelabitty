@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./pocketidinstance.yaml
-  - ./referencegrant.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./probes.yaml
   - ./users

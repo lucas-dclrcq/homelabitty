@@ -11,11 +11,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   # No security-policy/forward-auth component: this app authenticates against
-  # pocket-id instead of the authentik proxy outpost, through the SecurityPolicy
-  # in ./app/securitypolicy.yaml. The dependency is on the pocket-id
-  # Kustomization for the pocketid.internal CRDs and the instance behind them.
+  # Kanidm instead of the authentik proxy outpost, through the SecurityPolicy in
+  # ./app/securitypolicy.yaml. The dependency is on the kanidm Kustomization for
+  # the kaniop.rs CRDs and the instance behind them.
   dependsOn:
-    - name: pocket-id
+    - name: kanidm
       namespace: security
   path: ./kubernetes/apps/default/echo-server/app
   prune: true
