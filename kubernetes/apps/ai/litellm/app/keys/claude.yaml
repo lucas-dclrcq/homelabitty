@@ -1,0 +1,38 @@
+---
+# MCP-only access for Claude Code on the maintainer's workstation. Write-capable servers are
+# included on purpose; the *_readonly ones only duplicate github and grafana.
+# "no-default-models" blocks every LLM call: an empty list would allow all models.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMTeam
+metadata:
+  name: claude
+spec:
+  proxyRef: litellm
+  teamID: claude
+  alias: claude
+  models:
+    - no-default-models
+  mcpServers:
+    - github
+    - grafana
+    - homeassistant
+    - konflate
+    - kubernetes
+    - kubesearch
+    - trilium
+    - truenas
+    - unifi
+    - vault
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: claude
+spec:
+  proxyRef: litellm
+  keyAlias: claude
+  teamID: claude
+  secretName: claude-litellm
+  secretKey: key
+  models:
+    - no-default-models
