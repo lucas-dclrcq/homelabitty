@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-defrag
+spec:
+  schedule: "0 1 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: { type: RuntimeDefault }
+          initContainers:
+            - name: defrag-fitz
+              image: &image ghcr.io/siderolabs/talosctl:v1.14.5
+              args: ["--nodes", "192.168.1.11", "etcd", "defrag"]
+              env: &env
+                - name: TALOSCONFIG
+                  value: /var/run/secrets/talos.dev/config
+              volumeMounts: &mounts
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+              securityContext: &securityContext
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              resources: &resources
+                requests:
+                  cpu: 10m
+                limits:
+                  memory: 64Mi
+            - name: defrag-nighteyes
+              image: *image
+              args: ["--nodes", "192.168.1.12", "etcd", "defrag"]
+              env: *env
+              volumeMounts: *mounts
+              securityContext: *securityContext
+              resources: *resources
+            - name: defrag-chade
+              image: *image
+              args: ["--nodes", "192.168.1.13", "etcd", "defrag"]
+              env: *env
+              volumeMounts: *mounts
+              securityContext: *securityContext
+              resources: *resources
+          containers:
+            - name: status
+              image: *image
+              args: ["--nodes", "192.168.1.11,192.168.1.12,192.168.1.13", "etcd", "status"]
+              env: *env
+              volumeMounts: *mounts
+              securityContext: *securityContext
+              resources: *resources
+          volumes:
+            - name: talos
+              secret:
+                secretName: etcd-defrag
