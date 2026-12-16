@@ -6,6 +6,7 @@ namespace: flux-system
 components:
   - ../../components/common
 resources:
+  - ./age-key-backup/ks.yaml
   - ./cluster-secrets/ks.yaml
   - ./git-source/ks.yaml
   - ./konflate/ks.yaml
