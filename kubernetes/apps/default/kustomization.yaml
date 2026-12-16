@@ -24,7 +24,6 @@ resources:
   - ./mealie/ks.yaml
   - ./kalimba/ks.yaml
   - ./trilium/ks.yaml
-  - ./endurain/ks.yaml
   - ./mindwtr/ks.yaml
   - ./sure/ks.yaml
   - ./sure-transaction-splitter/ks.yaml

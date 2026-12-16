@@ -275,11 +275,6 @@ spec:
         - "bookman"
       password:
         type: AlphaNumeric
-    - name: "endurain"
-      databases:
-        - "endurain"
-      password:
-        type: AlphaNumeric
     - name: "home2reterminal"
       databases:
         - "home2reterminal"
