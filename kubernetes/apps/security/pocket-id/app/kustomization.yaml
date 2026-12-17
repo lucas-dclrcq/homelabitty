@@ -10,3 +10,12 @@ resources:
   - ./probes.yaml
   - ./users
   - ./groups
+patches:
+  - patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/prune: disabled
+    target:
+      group: pocketid.internal
+      kind: (PocketIDUser|PocketIDUserGroup)
