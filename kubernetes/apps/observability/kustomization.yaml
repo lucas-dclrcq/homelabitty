@@ -14,7 +14,6 @@ resources:
   - ./victoria-logs/ks.yaml
   - ./vector/ks.yaml
   - ./kromgo/ks.yaml
-  - ./keda/ks.yaml
   - ./silence-operator/ks.yaml
   - ./karma/ks.yaml
   - ./umami/ks.yaml

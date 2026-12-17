@@ -74,7 +74,6 @@ flowchart TB
 | `prometheus-pushgateway` | Receives pushed metrics                                                          | —                             |
 | `prometheus-crds`        | Prometheus CRDs (ServiceMonitor, PodMonitor, Probe…)                             | —                             |
 | `silence-operator`       | Declarative Alertmanager silences (Ceph, NFS, TrueNAS…)                          | —                             |
-| `keda`                   | Event-driven autoscaling                                                         | —                             |
 | `umami`                  | Web analytics                                                                    | `umami.hoohoot.org`           |
 
 ## Notes

@@ -70,8 +70,8 @@ anyway, which is also why kubelet health probes are unaffected.
 
 `remote-node` sits next to it for the same reason. With
 `enable-remote-node-identity` a packet from **another** node is not `host`, it
-is `remote-node`, and the two are not interchangeable: the aggregated API
-services (`keda-operator-metrics-apiserver`) were audited on ingress from
+is `remote-node`, and the two are not interchangeable: an aggregated API
+service was audited on ingress from
 `reserved:remote-node` with an otherwise correct `ingress.home.arpa/apiserver`
 label, because the caller sat on a different node. Node-sourced traffic is
 infrastructure wherever the node is.
