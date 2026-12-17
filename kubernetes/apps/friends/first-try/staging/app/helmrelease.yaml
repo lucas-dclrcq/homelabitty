@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/first-try/api
-              tag: 0.28.0
+              tag: 0.28.0@sha256:48836b88edb08df1bc8faa028df7b34222819b56858ef8307591e0277a94f682
             env:
               FIRST_TRY_OIDC_ISSUER: &issuer https://auth.staging.first-try.app/realms/first-try
               # Keycloak's keys, and the realm the API's client signs in to, read inside the namespace.
@@ -105,7 +105,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/first-try/web
-              tag: 0.28.0
+              tag: 0.28.0@sha256:de941a681c0401f94a5d6f34033dc056b921b3028b8c8ad4459ebe1a0752861e
             # nginx writes its configuration from these at start (/etc/nginx/conf.d).
             env:
               FIRST_TRY_OIDC_ISSUER: *issuer

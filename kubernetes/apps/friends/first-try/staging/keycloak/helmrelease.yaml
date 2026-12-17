@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/first-try/keycloak
-              tag: 0.28.0
+              tag: 0.28.0@sha256:fb507e6ad451558cb2630cae70cbaa139bd9c2b7a6e66dd4a48ba45ba4e5ca3e
             env:
               KC_HOSTNAME: https://auth.staging.first-try.app
               KC_HTTP_ENABLED: "true"
@@ -99,7 +99,7 @@ spec:
           realm-file:
             image:
               repository: docker.hoohoot.org/first-try/keycloak
-              tag: 0.28.0
+              tag: 0.28.0@sha256:fb507e6ad451558cb2630cae70cbaa139bd9c2b7a6e66dd4a48ba45ba4e5ca3e
             command: ["cp", "/opt/first-try/realm-first-try.json", "/config/"]
             securityContext: *securityContext
         containers:
