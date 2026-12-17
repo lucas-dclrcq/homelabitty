@@ -13,9 +13,6 @@ spec:
   callbackUrls:
     - https://finances.hoohoot.xyz/auth/openid_connect/callback
   pkceEnabled: true
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: sure-oidc
     keys:

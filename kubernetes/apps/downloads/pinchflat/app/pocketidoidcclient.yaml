@@ -14,9 +14,6 @@ spec:
   callbackUrls:
     - https://pinchflat.hoohoot.org/oauth2/callback
   pkceEnabled: true
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: pinchflat-oidc
     keys:

@@ -14,9 +14,6 @@ spec:
   callbackUrls:
     - https://infinity-generator.hoohoot.org/oauth2/callback
   pkceEnabled: true
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: infinity-generator-oidc
     keys:

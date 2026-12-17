@@ -14,9 +14,6 @@ spec:
   callbackUrls:
     - https://grafana.hoohoot.org/login/generic_oauth
   pkceEnabled: true
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: grafana-oidc
     keys:

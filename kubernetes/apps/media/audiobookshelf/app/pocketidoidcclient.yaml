@@ -18,9 +18,6 @@ spec:
   logoutCallbackUrls:
     - https://audiobookshelf.hoohoot.org/audiobookshelf/login
   pkceEnabled: true
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: audiobookshelf-pocket-id-oidc
     keys:

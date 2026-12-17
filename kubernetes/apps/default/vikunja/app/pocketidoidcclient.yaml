@@ -16,9 +16,6 @@ spec:
   logoutCallbackUrls:
     - https://tasks.hoohoot.org/
   pkceEnabled: false
-  allowedUserGroups:
-    - name: users
-      namespace: security
   secret:
     name: vikunja-pocket-id-oidc
     keys:
