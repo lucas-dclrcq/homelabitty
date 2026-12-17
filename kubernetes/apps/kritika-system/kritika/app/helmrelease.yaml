@@ -36,7 +36,8 @@ spec:
       review:
         model: litellm/openrouter-deepseek-flash
         fallback: litellm/deepseek-flash
-        approve: false
+        approve:
+          risk: medium
       confidence:
         model: litellm/openrouter-deepseek-flash
         fallback: litellm/deepseek-flash
