@@ -13,8 +13,8 @@ spec:
   components:
     - ../../../../components/kopiur
   dependsOn:
-    - name: external-secrets-stores
-      namespace: external-secrets
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/default/rustical/app
   prune: true
   sourceRef:
