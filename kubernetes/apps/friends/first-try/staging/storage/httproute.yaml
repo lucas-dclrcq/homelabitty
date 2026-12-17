@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/httproute_v1.json
+# The media bucket's path on the web's own host: the API signs its upload and download URLs for
+# https://staging.first-try.app/first-try-staging-media/…, so the browser needs no CORS. The Host and the path reach
+# the object store unchanged, as the signature covers them. Only this bucket's path is routed, not the object store.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: first-try-staging-media
+spec:
+  hostnames:
+    - staging.first-try.app
+  parentRefs:
+    - name: external
+      namespace: network
+      sectionName: https-first-try
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /first-try-staging-media
+      backendRefs:
+        - name: rook-ceph-rgw-ceph-objectstore
+          namespace: rook-ceph
+          port: 80

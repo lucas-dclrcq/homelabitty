@@ -67,6 +67,46 @@ spec:
         certificateRefs:
           - kind: Secret
             name: sqq-production-tls
+    # First Try (kubernetes/apps/friends/first-try): its certificate and issuer stay in `friends`, readable here
+    # through the ReferenceGrant shipped with them. A wildcard listener matches every subdomain depth.
+    - name: http-first-try
+      protocol: HTTP
+      port: 80
+      hostname: "*.first-try.app"
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http-first-try-root
+      protocol: HTTP
+      port: 80
+      hostname: "first-try.app"
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-first-try
+      protocol: HTTPS
+      port: 443
+      hostname: "*.first-try.app"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: first-try-app-production-tls
+            namespace: friends
+    - name: https-first-try-root
+      protocol: HTTPS
+      port: 443
+      hostname: "first-try.app"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: first-try-app-production-tls
+            namespace: friends
     - name: ssh
       protocol: TCP
       port: 22

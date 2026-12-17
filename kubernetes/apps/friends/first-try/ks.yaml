@@ -1,0 +1,160 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# First Try (https://github.com/ddsm-skateboards/first-try), a skateboarding app: its own domain first-try.app,
+# whose certificate is shared by its environments, then one directory per environment. The staging follows every
+# release of the app (Renovate merges its image bumps, see .renovaterc.json5); production will sit next to it.
+# The secrets live in Vault under friends/first-try (the Cloudflare token) and friends/first-try-<environment>.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app first-try-certificate
+  namespace: &namespace friends
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
+  path: ./kubernetes/apps/friends/first-try/certificate
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  wait: false
+  interval: 1h
+  postBuild:
+    substitute:
+      APP: *app
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The first-try.app records: CNAMEs to the external gateway for the HTTPRoutes in `friends`, written with the same
+# Cloudflare token as the certificate. It never touches a record it did not create (no `k8s.` ownership TXT), so a
+# host moves here once its old record is deleted in Cloudflare. The apex stays manual.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app first-try-external-dns
+  namespace: &namespace friends
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: first-try-certificate
+      namespace: friends
+    - name: external-dns-cloudflare
+      namespace: network
+  path: ./kubernetes/apps/friends/first-try/external-dns
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  wait: false
+  interval: 1h
+  postBuild:
+    substitute:
+      APP: *app
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The photos' and clips' bucket in the Ceph object store, the only state outside Postgres, and its route.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app first-try-staging-storage
+  namespace: &namespace friends
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: envoy-gateway
+      namespace: network
+  path: ./kubernetes/apps/friends/first-try/staging/storage
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  # `first-try-staging` depends on this Kustomization: wait for it to be ready, not only applied.
+  wait: true
+  timeout: 10m
+  interval: 1h
+  postBuild:
+    substitute:
+      APP: *app
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# Keycloak and the job that applies its realm.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app first-try-staging-keycloak
+  namespace: &namespace friends
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
+    - name: crunchy-postgres-operator
+      namespace: infrastructure
+    - name: envoy-gateway
+      namespace: network
+  path: ./kubernetes/apps/friends/first-try/staging/keycloak
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  # `first-try-staging` depends on this Kustomization: wait for it to be ready, not only applied.
+  wait: true
+  timeout: 10m
+  interval: 1h
+  postBuild:
+    substitute:
+      APP: *app
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The API and the web.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app first-try-staging
+  namespace: &namespace friends
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: external-secrets
+    - name: crunchy-postgres-operator
+      namespace: infrastructure
+    - name: envoy-gateway
+      namespace: network
+    - name: first-try-staging-storage
+      namespace: friends
+    - name: first-try-staging-keycloak
+      namespace: friends
+  path: ./kubernetes/apps/friends/first-try/staging/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  wait: false
+  interval: 1h
+  postBuild:
+    substitute:
+      APP: *app

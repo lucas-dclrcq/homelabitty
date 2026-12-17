@@ -74,6 +74,22 @@
       ignoreTests: true,
     },
     {
+      description: "First Try's staging follows every release: its three images move together and merge alone",
+      groupName: "first-try staging",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/apps/friends/first-try/staging/**"],
+      matchPackageNames: ["/^docker\\.hoohoot\\.org\\/first-try\\//"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      // api and web in staging/app, keycloak twice in staging/keycloak (the server and the realm job's file):
+      // only all four together, so the API never runs against the previous realm.
+      minimumGroupSize: 4,
+      automerge: true,
+      automergeType: "pr",
+      ignoreTests: false,
+    },
+    {
       description: "Flux Operator Group",
       groupName: "flux-operator",
       matchDatasources: ["docker"],

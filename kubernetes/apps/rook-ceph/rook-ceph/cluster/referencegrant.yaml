@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/referencegrant_v1beta1.json
+# First Try's staging routes the path of its media bucket on staging.first-try.app to the object store
+# (friends/first-try/staging/storage/httproute.yaml): the phones and the browser upload and read the photos and clips
+# with URLs the API signs, on the web's own origin. The cross-namespace backendRef needs this grant.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-httproute-first-try-media
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: friends
+  to:
+    - group: ""
+      kind: Service
+      name: rook-ceph-rgw-ceph-objectstore

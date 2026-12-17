@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/certificate_v1.json
+# One certificate for every environment: production on first-try.app and its subdomains (auth., s3.), the staging
+# one level deeper (staging., auth.staging., s3.staging.), which *.first-try.app does not cover.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: first-try-app-production
+spec:
+  secretName: first-try-app-production-tls
+  issuerRef:
+    name: first-try-production
+    kind: Issuer
+  commonName: "first-try.app"
+  dnsNames:
+    - "first-try.app"
+    - "*.first-try.app"
+    - "*.staging.first-try.app"

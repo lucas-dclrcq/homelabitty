@@ -275,6 +275,17 @@ spec:
         - "bookman"
       password:
         type: AlphaNumeric
+    # First Try's staging (kubernetes/apps/friends/first-try): the API's and Keycloak's.
+    - name: "first-try-staging"
+      databases:
+        - "first-try-staging"
+      password:
+        type: AlphaNumeric
+    - name: "first-try-staging-keycloak"
+      databases:
+        - "first-try-staging-keycloak"
+      password:
+        type: AlphaNumeric
     - name: "home2reterminal"
       databases:
         - "home2reterminal"

@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+# The API reads Keycloak's keys and deletes accounts through it (../keycloak ships the ingress half), and keeps the
+# photos and clips in the Ceph object store (the RGW Service sends port 80 to 8080 on its pods).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: first-try-staging-api
+spec:
+  description: "The API reaches Keycloak and Ceph RGW"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: first-try-staging
+      app.kubernetes.io/controller: api
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: first-try-staging-keycloak
+            app.kubernetes.io/controller: keycloak
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            rook_object_store: ceph-objectstore
+            io.kubernetes.pod.namespace: rook-ceph
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

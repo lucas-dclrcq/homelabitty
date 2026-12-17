@@ -8,5 +8,6 @@ components:
   - ../../components/policy-baseline
 resources:
   - ./bookman/ks.yaml
+  - ./first-try/ks.yaml
   - ./infinity-generator/ks.yaml
   - ./naughty-list/ks.yaml

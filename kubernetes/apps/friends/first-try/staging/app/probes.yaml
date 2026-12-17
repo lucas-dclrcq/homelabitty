@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: first-try-staging
+spec:
+  interval: 1m
+  module: http_2xx
+  prober:
+    url: blackbox-exporter-lan.observability.svc.cluster.local.:9115
+  targets:
+    staticConfig:
+      static:
+        - "https://staging.first-try.app"
+        - "https://auth.staging.first-try.app/realms/first-try"
+  metricRelabelings:
+    - targetLabel: service
+      replacement: app-endpoint
+      action: replace

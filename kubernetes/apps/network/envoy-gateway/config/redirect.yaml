@@ -20,6 +20,12 @@ spec:
     - name: external
       namespace: network
       sectionName: http-root
+    - name: external
+      namespace: network
+      sectionName: http-first-try
+    - name: external
+      namespace: network
+      sectionName: http-first-try-root
   rules:
     - filters:
         - requestRedirect:

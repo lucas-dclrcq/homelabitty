@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app first-try-external-dns
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: first-try-external-dns
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    fullnameOverride: *app
+    provider:
+      name: cloudflare
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: &secret first-try-cloudflare-secret
+            key: CLOUDFLARE_API_TOKEN
+    namespaced: true
+    sourceNamespace: friends
+    gatewayNamespace: network
+    extraArgs:
+      - --gateway-name=external
+      - --regex-domain-filter=(^|\.)first-try.app$
+      - --regex-domain-exclusion=^first-try.app$
+    policy: sync
+    sources:
+      - gateway-httproute
+    txtOwnerId: first-try
+    txtPrefix: k8s.
+    serviceMonitor:
+      enabled: true
+    podLabels:
+      ingress.home.arpa/prometheus: allow
+      egress.home.arpa/apiserver: allow
+      egress.home.arpa/internet-https: allow
+    podAnnotations:
+      secret.reloader.stakater.com/reload: *secret

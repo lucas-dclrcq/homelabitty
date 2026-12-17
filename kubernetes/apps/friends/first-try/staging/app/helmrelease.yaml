@@ -1,0 +1,194 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# First Try's staging: the web and its API on staging.first-try.app (/api to the API). Keycloak (../keycloak) and the
+# media bucket (../storage) are next door. The images are First Try's releases, pushed to Harbor by its CI; Renovate
+# bumps them together.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app first-try-staging
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      api:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.home.arpa/gateway-external: allow
+            egress.home.arpa/postgres: allow
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: { type: RuntimeDefault }
+        containers:
+          app:
+            image:
+              repository: docker.hoohoot.org/first-try/api
+              tag: 0.28.0
+            env:
+              FIRST_TRY_OIDC_ISSUER: &issuer https://auth.staging.first-try.app/realms/first-try
+              # Keycloak's keys, and the realm the API's client signs in to, read inside the namespace.
+              FIRST_TRY_OIDC_JWKS_URL: http://first-try-staging-keycloak:8080/realms/first-try/protocol/openid-connect/certs
+              FIRST_TRY_OIDC_REALM_URL: http://first-try-staging-keycloak:8080/realms/first-try
+              # The media bucket in the cluster's Ceph object store (../storage).
+              FIRST_TRY_S3_ENDPOINT: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+              FIRST_TRY_S3_REGION: us-east-1
+              FIRST_TRY_S3_BUCKET: first-try-staging-media
+              # The address the URLs it signs name, for the phones and browsers: the web's own, where the bucket's path
+              # is routed to the object store (../storage/httproute.yaml), so the browser needs no CORS.
+              FIRST_TRY_S3_PUBLIC_URL: &storage https://staging.first-try.app
+              FIRST_TRY_S3_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: first-try-staging-media
+                    key: AWS_ACCESS_KEY_ID
+              FIRST_TRY_S3_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: first-try-staging-media
+                    key: AWS_SECRET_ACCESS_KEY
+            envFrom:
+              - secretRef:
+                  name: first-try-staging-api-secret
+              - secretRef:
+                  name: first-try-staging-db-secret
+            probes:
+              liveness: &apiProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+              readiness: *apiProbe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 3
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+      web:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.home.arpa/gateway-external: allow
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            seccompProfile: { type: RuntimeDefault }
+        containers:
+          app:
+            image:
+              repository: docker.hoohoot.org/first-try/web
+              tag: 0.28.0
+            # nginx writes its configuration from these at start (/etc/nginx/conf.d).
+            env:
+              FIRST_TRY_OIDC_ISSUER: *issuer
+              # What the page's Content-Security-Policy lets it reach besides the web itself.
+              FIRST_TRY_AUTH_URL: &auth https://auth.staging.first-try.app
+              FIRST_TRY_STORAGE_URL: *storage
+            probes:
+              liveness: &webProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /config.js
+                    port: *port
+              readiness: *webProbe
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext: *securityContext
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: first-try-staging-pull-secret
+
+    persistence:
+      # nginx's generated configuration.
+      web-conf:
+        type: emptyDir
+        advancedMounts:
+          web:
+            app:
+              - path: /etc/nginx/conf.d
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+
+    service:
+      api:
+        forceRename: first-try-staging-api
+        controller: api
+        ports:
+          http:
+            port: *port
+      web:
+        forceRename: first-try-staging-web
+        controller: web
+        ports:
+          http:
+            port: *port
+
+    route:
+      web:
+        hostnames:
+          - staging.first-try.app
+        parentRefs:
+          - name: external
+            namespace: network
+            sectionName: https-first-try
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /api/
+            filters: &hsts
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Strict-Transport-Security
+                      value: max-age=31536000
+            backendRefs:
+              - identifier: api
+                port: *port
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            filters: *hsts
+            backendRefs:
+              - identifier: web
+                port: *port

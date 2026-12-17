@@ -1,0 +1,185 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# First Try's staging Keycloak on auth.staging.first-try.app (its realm only: the master realm and the admin console
+# stay off the public route), and the job that applies its realm. The API (../app) depends on it.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app first-try-staging-keycloak
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      keycloak:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.home.arpa/gateway-external: allow
+            egress.home.arpa/postgres: allow
+            # Brevo's SMTP relay, for the verification and password e-mails.
+            egress.home.arpa/internet: allow
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile: { type: RuntimeDefault }
+        containers:
+          app:
+            image:
+              repository: docker.hoohoot.org/first-try/keycloak
+              tag: 0.28.0
+            env:
+              KC_HOSTNAME: https://auth.staging.first-try.app
+              KC_HTTP_ENABLED: "true"
+              KC_PROXY_HEADERS: xforwarded
+              KC_BOOTSTRAP_ADMIN_USERNAME: admin
+            envFrom:
+              - secretRef:
+                  name: first-try-staging-keycloak-secret
+              - secretRef:
+                  name: first-try-staging-keycloak-db-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/live
+                    port: &management 9000
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/ready
+                    port: *management
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health/started
+                    port: *management
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+      # Applies the realm (settings, clients, mappers, user profile) after each install and upgrade, leaving the
+      # skaters' accounts alone. The realm file ships in the Keycloak image of the same release.
+      realm:
+        type: job
+        annotations:
+          helm.sh/hook: post-install,post-upgrade
+          helm.sh/hook-delete-policy: before-hook-creation
+        job:
+          backoffLimit: 3
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            seccompProfile: { type: RuntimeDefault }
+        initContainers:
+          realm-file:
+            image:
+              repository: docker.hoohoot.org/first-try/keycloak
+              tag: 0.28.0
+            command: ["cp", "/opt/first-try/realm-first-try.json", "/config/"]
+            securityContext: *securityContext
+        containers:
+          app:
+            image:
+              repository: adorsys/keycloak-config-cli
+              tag: 6.6.0-26.8.1
+            env:
+              KEYCLOAK_URL: http://first-try-staging-keycloak:8080
+              KEYCLOAK_USER: admin
+              KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+              KEYCLOAK_AVAILABILITYCHECK_TIMEOUT: 300s
+              IMPORT_FILES_LOCATIONS: /config/realm-first-try.json
+              IMPORT_VARSUBSTITUTION_ENABLED: "true"
+              # The realm's $(env:…) values.
+              FIRST_TRY_WEB_URL: https://staging.first-try.app
+              FIRST_TRY_MOBILE_APP: app.firsttry.staging
+            envFrom:
+              - secretRef:
+                  name: first-try-staging-realm-secret
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 512Mi
+            securityContext: *securityContext
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: first-try-staging-keycloak-pull-secret
+
+    persistence:
+      keycloak-data:
+        type: emptyDir
+        advancedMounts:
+          keycloak:
+            app:
+              - path: /opt/keycloak/data
+      realm:
+        type: emptyDir
+        advancedMounts:
+          realm:
+            realm-file:
+              - path: /config
+            app:
+              - path: /config
+                readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+
+    service:
+      keycloak:
+        forceRename: first-try-staging-keycloak
+        controller: keycloak
+        ports:
+          http:
+            port: &port 8080
+
+    route:
+      # Only what a skater's browser and the app need: the realm's pages and endpoints and their resources.
+      keycloak:
+        hostnames:
+          - auth.staging.first-try.app
+        parentRefs:
+          - name: external
+            namespace: network
+            sectionName: https-first-try
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /realms/first-try
+              - path:
+                  type: PathPrefix
+                  value: /resources/
+            backendRefs:
+              - identifier: keycloak
+                port: *port

@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/objectbucket.io/objectbucketclaim_v1alpha1.json
+# The photos and clips, the staging's only state outside Postgres, in the cluster's Ceph object store. Rook writes
+# the bucket's keys in the Secret first-try-staging-media (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), which the API reads.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: first-try-staging-media
+spec:
+  bucketName: first-try-staging-media
+  storageClassName: ceph-bucket
+  additionalConfig:
+    bucketMaxSize: 20Gi

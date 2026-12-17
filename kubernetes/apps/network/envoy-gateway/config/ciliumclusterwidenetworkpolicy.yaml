@@ -36,6 +36,17 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Ceph RGW, for the media bucket First Try's staging routes on its own
+    # host (friends/first-try/staging/storage/httproute.yaml); the RGW Service
+    # sends port 80 to 8080 on its pods
+    - toEndpoints:
+        - matchLabels:
+            rook_object_store: ceph-objectstore
+            io.kubernetes.pod.namespace: rook-ceph
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # SecurityPolicy ext-auth (components/security-policy/forward-auth): the
     # authentik proxy outpost is created by authentik and carries no label of
     # ours, so it is named here (mirrors the outposts' own ingress rule)

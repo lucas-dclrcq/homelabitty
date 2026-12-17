@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/issuer_v1.json
+# A namespaced issuer, so first-try.app's DNS-01 challenge only ever uses first-try.app's token.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: first-try-production
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: first-try-letsencrypt-account
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: first-try-cloudflare-secret
+              key: CLOUDFLARE_API_TOKEN
+        selector:
+          dnsZones:
+            - "first-try.app"

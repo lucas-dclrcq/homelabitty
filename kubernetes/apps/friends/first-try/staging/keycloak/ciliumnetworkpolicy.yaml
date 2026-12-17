@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+# Keycloak's peers inside the namespace: the API (../app) reads its keys and deletes accounts through it, and the
+# realm job applies the realm.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: first-try-staging-keycloak
+spec:
+  description: "Keycloak accepts the API and the realm job"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: first-try-staging-keycloak
+      app.kubernetes.io/controller: keycloak
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: first-try-staging
+            app.kubernetes.io/controller: api
+        - matchLabels:
+            app.kubernetes.io/name: first-try-staging-keycloak
+            app.kubernetes.io/controller: realm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: first-try-staging-realm
+spec:
+  description: "The realm job reaches Keycloak"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: first-try-staging-keycloak
+      app.kubernetes.io/controller: realm
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: first-try-staging-keycloak
+            app.kubernetes.io/controller: keycloak
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
