@@ -18,6 +18,8 @@ spec:
       namespace: external-secrets
     - name: dragonfly
       namespace: infrastructure
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/default/vikunja/app
   prune: true
   sourceRef:

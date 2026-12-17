@@ -116,3 +116,9 @@ spec:
           - path: /app/vikunja/config.yaml
             subPath: config.yaml
             readOnly: true
+      pocket-id-oidc:
+        type: secret
+        name: vikunja-pocket-id-oidc
+        globalMounts:
+          - path: /secrets/pocket-id
+            readOnly: true

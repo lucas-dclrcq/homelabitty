@@ -1,0 +1,26 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: vikunja
+spec:
+  name: Tasks
+  notes: Vikunja to-do lists
+  clientID: vikunja
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://tasks.hoohoot.org
+  callbackUrls:
+    - https://tasks.hoohoot.org/auth/openid/sso
+  logoutCallbackUrls:
+    - https://tasks.hoohoot.org/
+  pkceEnabled: false
+  allowedUserGroups:
+    - name: users
+      namespace: security
+  secret:
+    name: vikunja-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
