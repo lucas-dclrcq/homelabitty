@@ -78,13 +78,24 @@ spec:
       value: litellm
     - name: USE_OTEL_LITELLM_REQUEST_SPAN
       value: "true"
-    # SSO (Authentik generic OIDC) - client id/secret come from litellm-secret
+    - name: GENERIC_CLIENT_ID
+      valueFrom:
+        secretKeyRef:
+          name: litellm-pocket-id-oidc
+          key: client-id
+    - name: GENERIC_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: litellm-pocket-id-oidc
+          key: client-secret
+    - name: GENERIC_CLIENT_USE_PKCE
+      value: "true"
     - name: GENERIC_AUTHORIZATION_ENDPOINT
-      value: https://sso.hoohoot.org/application/o/authorize/
+      value: https://id.hoohoot.org/authorize
     - name: GENERIC_TOKEN_ENDPOINT
-      value: https://sso.hoohoot.org/application/o/token/
+      value: https://id.hoohoot.org/api/oidc/token
     - name: GENERIC_USERINFO_ENDPOINT
-      value: https://sso.hoohoot.org/application/o/userinfo/
+      value: https://id.hoohoot.org/api/oidc/userinfo
     - name: GENERIC_SCOPE
       value: openid profile email
     - name: GENERIC_USER_ID_ATTRIBUTE

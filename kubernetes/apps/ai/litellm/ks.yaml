@@ -41,6 +41,8 @@ spec:
       namespace: infrastructure
     - name: crunchy-postgres-operator-cluster
       namespace: infrastructure
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/ai/litellm/app
   prune: true
   sourceRef:
