@@ -45,6 +45,10 @@ spec:
     domainFilters:
       - "hoohoot.xyz"
       - "hoohoot.org"
+      # first-try.app is a separate Cloudflare zone whose HTTPRoute hostnames
+      # CNAME to gateway-ext.hoohoot.org: they must be answered by the LAN
+      # resolver, not by the public CNAME chain.
+      - "first-try.app"
     serviceMonitor:
       enabled: true
     podLabels:
