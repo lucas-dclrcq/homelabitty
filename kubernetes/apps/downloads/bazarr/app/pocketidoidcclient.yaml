@@ -1,0 +1,24 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: bazarr
+spec:
+  name: Bazarr
+  notes: Subtitles management
+  clientID: bazarr
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://bazarr.hoohoot.xyz
+  callbackUrls:
+    - https://bazarr.hoohoot.xyz/auth/oidc/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: developers
+      namespace: security
+  secret:
+    name: bazarr-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
