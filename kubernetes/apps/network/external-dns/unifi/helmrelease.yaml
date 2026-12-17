@@ -42,9 +42,12 @@ spec:
       - "crd"
     txtOwnerId: main
     txtPrefix: k8s.main.
+    # Every public domain the external gateway serves must be listed here, so its hostnames
+    # resolve to the gateway's LAN address instead of going through public DNS.
     domainFilters:
       - "hoohoot.xyz"
       - "hoohoot.org"
+      - "first-try.app"
     serviceMonitor:
       enabled: true
     podLabels:
