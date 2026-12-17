@@ -22,6 +22,20 @@ spec:
               TZ: Europe/Paris
               LOG_LEVEL: INFO
               PORT: &port 8000
+              BAMBUDDY_OIDC_NAME: SSO
+              BAMBUDDY_OIDC_ISSUER_URL: https://id.hoohoot.org
+              BAMBUDDY_OIDC_AUTO_CREATE_USERS: "false"
+              BAMBUDDY_OIDC_AUTO_LINK_EXISTING: "true"
+              BAMBUDDY_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: &oidc bambuddy-pocket-id-oidc
+                    key: client-id
+              BAMBUDDY_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: *oidc
+                    key: client-secret
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false

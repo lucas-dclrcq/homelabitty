@@ -12,6 +12,9 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
+  dependsOn:
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/default/bambuddy/app
   prune: true
   sourceRef:
