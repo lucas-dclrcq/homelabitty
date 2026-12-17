@@ -43,3 +43,32 @@ spec:
     namespace: flux-system
   wait: true
   interval: 1h
+---
+# Users and groups come from a private repository. `deletionPolicy: Orphan`
+# keeps the accounts, and their passkeys, if this Kustomization is removed;
+# removing a user from the private repository still deletes the account.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app pocket-id-identities
+  namespace: &namespace security
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: git-source
+      namespace: flux-system
+    - name: pocket-id
+      namespace: security
+  path: ./pocket-id
+  prune: true
+  deletionPolicy: Orphan
+  sourceRef:
+    kind: GitRepository
+    name: homelabitty-identities
+    namespace: flux-system
+  wait: true
+  interval: 1h

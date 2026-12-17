@@ -1,0 +1,15 @@
+---
+# Private repository holding the homelab's people and group memberships, which
+# must not reach the public mirror of this one.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/gitrepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: homelabitty-identities
+spec:
+  interval: 5m
+  url: ssh://git@git.hoohoot.org/hoohoot/homelabitty-identities.git
+  secretRef:
+    name: forgejo-deploy-key
+  ref:
+    branch: main
