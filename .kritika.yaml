@@ -1,5 +1,14 @@
 ---
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+review:
+  approve:
+    when:
+      - { name: not-owner, expr: 'pr.author != "lucasd"' }
+rules:
+  - id: friends-scope
+    when:
+      - { name: not-owner, expr: 'pr.author != "lucasd"' }
+    file: .kritika/friends-scope.md
 skills:
   scope:
     reviewing-pull-requests:
