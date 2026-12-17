@@ -1,0 +1,24 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: harbor
+spec:
+  name: Harbor
+  notes: Container registry
+  clientID: harbor
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://docker.hoohoot.org
+  callbackUrls:
+    - https://docker.hoohoot.org/c/oidc/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: developers
+      namespace: security
+  secret:
+    name: harbor-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

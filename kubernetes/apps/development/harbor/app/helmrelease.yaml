@@ -92,11 +92,26 @@ spec:
       replicas: 1
       podLabels: *netpolLabels
       extraEnvVars:
-        - name: CONFIG_OVERWRITE_JSON
+        - name: POCKET_ID_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
-              name: harbor-secret
-              key: CONFIG_OVERWRITE_JSON
+              name: harbor-pocket-id-oidc
+              key: client-secret
+        - name: CONFIG_OVERWRITE_JSON
+          value: |
+            {
+              "auth_mode": "oidc_auth",
+              "oidc_name": "SSO",
+              "oidc_endpoint": "https://id.hoohoot.org",
+              "oidc_client_id": "harbor",
+              "oidc_client_secret": "$(POCKET_ID_CLIENT_SECRET)",
+              "oidc_groups_claim": "groups",
+              "oidc_admin_group": "admins",
+              "oidc_scope": "openid,profile,email,groups,offline_access",
+              "oidc_verify_cert": true,
+              "oidc_auto_onboard": true,
+              "oidc_user_claim": "preferred_username"
+            }
 
     jobservice:
       replicas: 1
