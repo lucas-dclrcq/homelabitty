@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
-# First Try's staging: the web and its API on staging.first-try.app (/api to the API). Keycloak (../keycloak) and the
-# media bucket (../storage) are next door. The images are First Try's releases, pushed to Harbor by its CI; Renovate
-# bumps them together.
+# First Try's staging on staging.first-try.app: one image, the API serving the webapp it is built with (First Try's
+# D-180, as Quarkus Quinoa does). Keycloak (../keycloak) and the media bucket (../storage) are next door. The images
+# are First Try's releases, pushed to Harbor by its CI; Renovate bumps them together.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -32,8 +32,8 @@ spec:
         containers:
           app:
             image:
-              repository: docker.hoohoot.org/first-try/api
-              tag: 0.28.0@sha256:48836b88edb08df1bc8faa028df7b34222819b56858ef8307591e0277a94f682
+              repository: docker.hoohoot.org/first-try/app
+              tag: 0.29.0@sha256:8c745c56ce5685724ee4ed93ffaaece35ffaefdd139818b8d1a02daad56eb954
             env:
               FIRST_TRY_OIDC_ISSUER: &issuer https://auth.staging.first-try.app/realms/first-try
               # Keycloak's keys, and the realm the API's client signs in to, read inside the namespace.
@@ -90,45 +90,6 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
 
-      web:
-        annotations:
-          reloader.stakater.com/auto: "true"
-        pod:
-          labels:
-            ingress.home.arpa/gateway-external: allow
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 101
-            runAsGroup: 101
-            seccompProfile: { type: RuntimeDefault }
-        containers:
-          app:
-            image:
-              repository: docker.hoohoot.org/first-try/web
-              tag: 0.28.0@sha256:de941a681c0401f94a5d6f34033dc056b921b3028b8c8ad4459ebe1a0752861e
-            # nginx writes its configuration from these at start (/etc/nginx/conf.d).
-            env:
-              FIRST_TRY_OIDC_ISSUER: *issuer
-              # What the page's Content-Security-Policy lets it reach besides the web itself.
-              FIRST_TRY_AUTH_URL: &auth https://auth.staging.first-try.app
-              FIRST_TRY_STORAGE_URL: *storage
-            probes:
-              liveness: &webProbe
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /config.js
-                    port: *port
-              readiness: *webProbe
-            resources:
-              requests:
-                cpu: 10m
-                memory: 16Mi
-              limits:
-                memory: 64Mi
-            securityContext: *securityContext
-
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -136,13 +97,6 @@ spec:
         - name: first-try-staging-pull-secret
 
     persistence:
-      # nginx's generated configuration.
-      web-conf:
-        type: emptyDir
-        advancedMounts:
-          web:
-            app:
-              - path: /etc/nginx/conf.d
       tmp:
         type: emptyDir
         globalMounts:
@@ -152,12 +106,6 @@ spec:
       api:
         forceRename: first-try-staging-api
         controller: api
-        ports:
-          http:
-            port: *port
-      web:
-        forceRename: first-try-staging-web
-        controller: web
         ports:
           http:
             port: *port
@@ -174,8 +122,8 @@ spec:
           - matches:
               - path:
                   type: PathPrefix
-                  value: /api/
-            filters: &hsts
+                  value: /
+            filters:
               - type: ResponseHeaderModifier
                 responseHeaderModifier:
                   set:
@@ -183,12 +131,4 @@ spec:
                       value: max-age=31536000
             backendRefs:
               - identifier: api
-                port: *port
-          - matches:
-              - path:
-                  type: PathPrefix
-                  value: /
-            filters: *hsts
-            backendRefs:
-              - identifier: web
                 port: *port

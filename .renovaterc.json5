@@ -82,9 +82,9 @@
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
-      // api and web in staging/app, keycloak twice in staging/keycloak (the server and the realm job's file):
-      // only all four together, so the API never runs against the previous realm.
-      minimumGroupSize: 4,
+      // app (the API serving the web) in staging/app, keycloak twice in staging/keycloak (the server and the realm
+      // job's file): only all three together, so the API never runs against the previous realm.
+      minimumGroupSize: 3,
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
