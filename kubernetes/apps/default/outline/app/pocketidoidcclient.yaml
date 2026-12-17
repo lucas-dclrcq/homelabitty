@@ -1,0 +1,26 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: outline
+spec:
+  name: Docs
+  notes: Outline documentation
+  clientID: outline
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://docs.hoohoot.org
+  callbackUrls:
+    - https://docs.hoohoot.org/auth/oidc.callback
+  logoutCallbackUrls:
+    - https://docs.hoohoot.org
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: users
+      namespace: security
+  secret:
+    name: outline-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
