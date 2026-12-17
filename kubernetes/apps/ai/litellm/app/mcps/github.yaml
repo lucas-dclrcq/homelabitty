@@ -13,7 +13,7 @@ spec:
     name: litellm-secret
     key: GITHUB_TOKEN
   workload:
-    image: ghcr.io/github/github-mcp-server:v2.3.0
+    image: ghcr.io/github/github-mcp-server:v2.4.1@sha256:7eae7f2c66ead4304e5695676cdcb17469fbf3eaa557c1fcb664adb934af7bf6
     args: ["http"]
     port: 8082
     path: /mcp
