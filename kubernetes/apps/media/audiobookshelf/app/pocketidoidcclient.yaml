@@ -1,0 +1,28 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: audiobookshelf
+spec:
+  name: Audiobookshelf
+  notes: Audiobooks and podcasts
+  clientID: audiobookshelf
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://audiobookshelf.hoohoot.org
+  callbackUrls:
+    - https://audiobookshelf.hoohoot.org/audiobookshelf/auth/openid/callback
+    - https://audiobookshelf.hoohoot.org/audiobookshelf/auth/openid/mobile-redirect
+    - lissen://oauth
+  logoutCallbackUrls:
+    - https://audiobookshelf.hoohoot.org/audiobookshelf/login
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: users
+      namespace: security
+  secret:
+    name: audiobookshelf-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
