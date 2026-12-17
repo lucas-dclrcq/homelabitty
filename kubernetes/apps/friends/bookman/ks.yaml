@@ -80,7 +80,7 @@ spec:
 # A throwaway mail sink for this test deployment: BookMan sends campaign mail
 # here (set the SMTP URL runtime setting to
 # `smtp://bookman-mailpit.friends.svc.cluster.local:1025`) so nothing reaches a
-# real relay. The web UI is public, behind Authentik forward-auth.
+# real relay. The web UI is public, behind pocket-id.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -92,8 +92,10 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
-    - ../../../../components/security-policy/forward-auth
+    - ../../../../components/security-policy/pocket-id
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: envoy-gateway
       namespace: network
   path: ./kubernetes/apps/friends/bookman/mailpit
@@ -107,6 +109,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: bookman-mail.hoohoot.org
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 # Owns the tiles claim and the one-shot Job that fills it. `wait: true` makes

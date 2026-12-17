@@ -1,8 +1,4 @@
 ---
-# Replaces the AuthentikApplication this app used to carry: echo-server is the
-# one app authenticating against pocket-id, as a trial run of the operator.
-# Everything else still goes through the authentik forward-auth component.
-#
 # The operator mints the credentials into the Secret below, under the key names
 # envoy gateway expects (client-id / client-secret), in this namespace, so
 # ./securitypolicy.yaml can reference it without a ReferenceGrant.

@@ -10,9 +10,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  components:
-    - ../../../../components/security-policy/forward-auth
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: external-secrets-stores
       namespace: external-secrets
   path: ./kubernetes/apps/media/nana/app

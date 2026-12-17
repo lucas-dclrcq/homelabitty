@@ -1,0 +1,24 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: bookman-mailpit
+spec:
+  name: BookMan Mailpit
+  notes: BookMan test mail sink
+  clientID: bookman-mailpit
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://bookman-mail.hoohoot.org
+  callbackUrls:
+    - https://bookman-mail.hoohoot.org/oauth2/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: developers
+      namespace: security
+  secret:
+    name: bookman-mailpit-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

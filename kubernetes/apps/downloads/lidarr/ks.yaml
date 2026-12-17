@@ -12,8 +12,10 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
-    - ../../../../components/security-policy/forward-auth
+    - ../../../../components/security-policy/pocket-id
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: external-secrets-stores
       namespace: external-secrets
   path: ./kubernetes/apps/downloads/lidarr/app
@@ -27,4 +29,5 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: lidarr.hoohoot.org
       KOPIUR_CAPACITY: 20Gi

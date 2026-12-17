@@ -1,0 +1,24 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kopiur
+spec:
+  name: Kopiur
+  notes: Backup dashboard
+  clientID: kopiur
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://kopiur.hoohoot.xyz
+  callbackUrls:
+    - https://kopiur.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: kopiur-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

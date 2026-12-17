@@ -102,12 +102,14 @@ Notes:
 
 **When to add `components` (paths relative to `kubernetes/apps/<namespace>/<app-name>/`):**
 
-| Need                        | Add to `spec.components`                              | Extra `postBuild.substitute`                  | Extra `dependsOn`                           |
-| --------------------------- | ----------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
-| Persistent data with backup | `../../../../components/volsync`                      | `VOLSYNC_CAPACITY: <size>`                    | — (volsync is not a hard dependency here)   |
-| Redis cache sidecar         | `../../../../components/dragonfly`                    | (optional) `DRAGONFLY_ARGS_DEFAULT_LUA_FLAGS` | `{name: dragonfly, namespace: flux-system}` |
-| Forward-auth (Authentik)    | `../../../../components/security-policy/forward-auth` | —                                             | —                                           |
-| HTTP route                  | —                                                     | —                                             | `{name: envoy-gateway, namespace: network}` |
+| Need                        | Add to `spec.components`                           | Extra `postBuild.substitute`                  | Extra `dependsOn`                           |
+| --------------------------- | -------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| Persistent data with backup | `../../../../components/volsync`                   | `VOLSYNC_CAPACITY: <size>`                    | — (volsync is not a hard dependency here)   |
+| Redis cache sidecar         | `../../../../components/dragonfly`                 | (optional) `DRAGONFLY_ARGS_DEFAULT_LUA_FLAGS` | `{name: dragonfly, namespace: flux-system}` |
+| Gateway login (pocket-id)   | `../../../../components/security-policy/pocket-id` | `OIDC_HOSTNAME: <public hostname>`            | `{name: pocket-id, namespace: security}`    |
+| HTTP route                  | —                                                  | —                                             | `{name: envoy-gateway, namespace: network}` |
+
+The `security-policy/pocket-id` component also needs a `pocketidoidcclient.yaml` named `${APP}` in the app directory (see `kubernetes/apps/downloads/lidarr/app`), and the app's namespace listed in `kubernetes/apps/security/pocket-id/app/referencegrant.yaml`.
 
 **Standard `dependsOn` entries:**
 

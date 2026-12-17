@@ -13,6 +13,8 @@ spec:
   components:
     - ../../../../components/kopiur
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: external-secrets-stores
       namespace: external-secrets
   path: ./kubernetes/apps/media/navidrome/app

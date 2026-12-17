@@ -12,6 +12,18 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: default
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: downloads
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: friends
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: kopiur-system
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: media
   to:
     - group: ""
       kind: Service

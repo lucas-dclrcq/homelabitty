@@ -10,12 +10,14 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  # The frontend is a static WebAssembly bundle; Authentik gates the public
+  # The frontend is a static WebAssembly bundle; pocket-id gates the public
   # route through the Envoy SecurityPolicy in this component, and the
-  # AuthentikApplication in ./app creates the matching proxy provider.
+  # PocketIDOIDCClient in ./app creates the matching client.
   components:
-    - ../../../../components/security-policy/forward-auth
+    - ../../../../components/security-policy/pocket-id
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: envoy-gateway
       namespace: network
   path: ./kubernetes/apps/friends/infinity-generator/app
@@ -29,3 +31,4 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: infinity-generator.hoohoot.org

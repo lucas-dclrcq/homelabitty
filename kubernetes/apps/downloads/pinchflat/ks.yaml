@@ -12,7 +12,10 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
-    - ../../../../components/security-policy/forward-auth
+    - ../../../../components/security-policy/pocket-id
+  dependsOn:
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/downloads/pinchflat/app
   prune: true
   sourceRef:
@@ -26,4 +29,5 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: pinchflat.hoohoot.org
       KOPIUR_CAPACITY: 5Gi

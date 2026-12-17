@@ -2,29 +2,51 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: navidrome-forward-auth
+  name: navidrome-oidc
 spec:
-  extAuth:
-    failOpen: false
-    headersToExtAuth:
-      - X-Forwarded-Proto
-      - cookie
-    http:
+  oidc:
+    provider:
+      issuer: https://id.hoohoot.org
+      authorizationEndpoint: https://id.hoohoot.org/authorize
+      tokenEndpoint: http://pocket-id.security.svc.cluster.local:1411/api/oidc/token
+      endSessionEndpoint: https://id.hoohoot.org/api/oidc/end-session
       backendRefs:
         - group: ""
           kind: Service
-          name: ak-outpost-oauth2-proxy-outpost
-          namespace: auth
-          port: 9000
-      path: /outpost.goauthentik.io/auth/envoy
-      headersToBackend:
-        - Set-Cookie
-        - X-authentik-username
-        - X-authentik-groups
-        - X-authentik-email
-        - X-authentik-name
-        - X-authentik-uid
-        - authorization
+          name: pocket-id
+          namespace: security
+          port: 1411
+    clientIDRef:
+      name: navidrome-oidc
+    clientSecret:
+      name: navidrome-oidc
+    redirectURL: https://music.hoohoot.org/oauth2/callback
+    logoutPath: /logout
+    scopes:
+      - profile
+      - email
+    cookieNames:
+      idToken: navidrome-id-token
+  jwt:
+    providers:
+      - name: pocket-id
+        issuer: https://id.hoohoot.org
+        audiences:
+          - navidrome
+        remoteJWKS:
+          uri: http://pocket-id.security.svc.cluster.local:1411/.well-known/jwks.json
+          backendRefs:
+            - group: ""
+              kind: Service
+              name: pocket-id
+              namespace: security
+              port: 1411
+        extractFrom:
+          cookies:
+            - navidrome-id-token
+        claimToHeaders:
+          - claim: preferred_username
+            header: X-Pocket-Id-Username
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute

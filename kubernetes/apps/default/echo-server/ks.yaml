@@ -10,9 +10,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  # No security-policy/forward-auth component: this app authenticates against
-  # pocket-id instead of the authentik proxy outpost, through the SecurityPolicy
-  # in ./app/securitypolicy.yaml. The dependency is on the pocket-id
+  # This app authenticates against pocket-id through the SecurityPolicy in
+  # ./app/securitypolicy.yaml. The dependency is on the pocket-id
   # Kustomization for the pocketid.internal CRDs and the instance behind them.
   dependsOn:
     - name: pocket-id

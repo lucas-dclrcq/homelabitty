@@ -106,8 +106,8 @@ reading unless the render fails.
       a hostname under `hoohoot.org`, and a backend port the render shows
       on the Service;
     - **auth:** an app on `external` without its own login has an
-      Authentik application or the `security-policy/forward-auth`
-      component;
+      Authentik application, a `PocketIDOIDCClient`, or the
+      `security-policy/pocket-id` component;
     - **storage:** persistent data uses the `kopiur` component, whose PVC
       is named `${APP}` and sized by `KOPIUR_CAPACITY`, and the HelmRelease
       mounts it with `existingClaim` set to that name (written out, or

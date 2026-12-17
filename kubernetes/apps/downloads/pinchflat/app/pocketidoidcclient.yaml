@@ -1,0 +1,24 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: pinchflat
+spec:
+  name: Pinchflat
+  notes: YouTube media manager
+  clientID: pinchflat
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://pinchflat.hoohoot.org
+  callbackUrls:
+    - https://pinchflat.hoohoot.org/oauth2/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: users
+      namespace: security
+  secret:
+    name: pinchflat-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

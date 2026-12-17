@@ -36,7 +36,7 @@ spec:
     ui:
       enabled: true
       auth:
-        # Authentik forward-auth (Hoohoot Admins only) gates the route; every
+        # pocket-id (admins group only) gates the route; every
         # authenticated request runs as this fixed identity, bound to
         # kopiur-ui-user in clusterrolebinding.yaml
         anonymous:

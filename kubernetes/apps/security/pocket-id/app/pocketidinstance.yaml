@@ -24,6 +24,7 @@ spec:
 
   labels:
     ingress.home.arpa/gateway-external: allow
+    ingress.home.arpa/gateway-internal: allow
     egress.home.arpa/postgres: allow
     egress.home.arpa/internet-https: allow
     egress.home.arpa/smtp: allow
