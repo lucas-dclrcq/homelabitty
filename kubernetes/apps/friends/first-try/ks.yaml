@@ -32,7 +32,7 @@ spec:
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 # The first-try.app records: CNAMEs to the external gateway for the HTTPRoutes in `friends`, written with the same
 # Cloudflare token as the certificate. It never touches a record it did not create (no `k8s.` ownership TXT), so a
-# host moves here once its old record is deleted in Cloudflare. The apex stays manual.
+# host moves here once its old record is deleted in Cloudflare. The apex is managed too once a route uses it.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:

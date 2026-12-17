@@ -32,8 +32,8 @@ spec:
     gatewayNamespace: network
     extraArgs:
       - --gateway-name=external
-      - --regex-domain-filter=(^|\.)first-try.app$
-      - --regex-domain-exclusion=^first-try.app$
+    domainFilters:
+      - first-try.app
     policy: sync
     sources:
       - gateway-httproute
