@@ -45,6 +45,7 @@ spec:
     domainFilters:
       - "hoohoot.xyz"
       - "hoohoot.org"
+      - "first-try.app"
     serviceMonitor:
       enabled: true
     podLabels:
