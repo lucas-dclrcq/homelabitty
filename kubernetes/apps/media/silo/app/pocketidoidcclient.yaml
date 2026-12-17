@@ -18,7 +18,7 @@ spec:
     - https://silo.hoohoot.org/login
   pkceEnabled: true
   allowedUserGroups:
-    - name: media
+    - name: users
       namespace: security
   secret:
     name: silo-pocket-id-oidc
