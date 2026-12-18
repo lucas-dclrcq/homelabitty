@@ -24,8 +24,10 @@ spec:
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 # TektonConfig is cluster-scoped; the operator creates tekton-pipelines and
 # installs Pipelines, the Dashboard and Pipelines-as-Code into it. wait: true
-# so dependents only start once TektonConfig reports Ready and the Tekton CRDs
-# exist.
+# together with the CEL health check below so dependents only start once
+# TektonConfig actually reports Ready=True (the default kstatus check on the
+# custom resource passes before the operator has installed the Tekton and
+# Pipelines-as-Code CRDs).
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -37,6 +39,11 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: tekton-operator
+  healthCheckExprs:
+    - apiVersion: operator.tekton.dev/v1alpha1
+      kind: TektonConfig
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+      failed: status.conditions.exists(e, e.type == 'Ready' && e.status == 'False')
   path: ./kubernetes/apps/tekton-operator/tekton-operator/config
   prune: true
   sourceRef:
