@@ -1,0 +1,68 @@
+---
+# The operator owns every workload in tekton-pipelines and offers no label
+# hook on most of them, so this policy names them by the labels the upstream
+# release manifests set.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tekton-pipelines-apiserver
+spec:
+  description: "Every Tekton controller, webhook, resolver and pruner job watches the API server; the webhooks (8443) take admission and conversion calls back from it"
+  endpointSelector: {}
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+  egress:
+    - toEntities:
+        - kube-apiserver
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tekton-dashboard
+spec:
+  description: "The internal gateway proxies tekton.hoohoot.xyz to the dashboard on 9097"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: tekton-dashboard
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: envoy
+            gateway.envoyproxy.io/owning-gateway-name: internal
+            io.kubernetes.pod.namespace: network
+      toPorts:
+        - ports:
+            - port: "9097"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pipelines-as-code
+spec:
+  description: "Forgejo delivers webhooks to the PaC controller on 8080; PaC reads .tekton/ and posts commit statuses and comments through forgejo-http.development.svc:3000"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: pipelines-as-code
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: forgejo
+            io.kubernetes.pod.namespace: development
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: forgejo
+            io.kubernetes.pod.namespace: development
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

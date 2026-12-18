@@ -1,0 +1,77 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: git-clone
+spec:
+  description: >-
+    Fetch one revision of a Git repository into a directory. Credentials come
+    from the Pipelines-as-Code basic-auth secret ({{ git_auth_secret }})
+    mounted as a workspace, whose path is passed as basic-auth-path.
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  params:
+    - name: url
+      description: Nothing is cloned when empty.
+      type: string
+    - name: revision
+      type: string
+      default: ""
+    - name: path
+      type: string
+    - name: basic-auth-path
+      type: string
+      default: ""
+    - name: depth
+      description: Commits to fetch; 0 fetches the full history.
+      type: string
+      default: "1"
+    - name: fetch-tags
+      type: string
+      default: "false"
+  results:
+    - name: commit
+      type: string
+  env:
+    - name: HOME
+      value: /tekton/home
+    - name: PARAM_URL
+      value: $(params.url)
+    - name: PARAM_REVISION
+      value: $(params.revision)
+    - name: PARAM_PATH
+      value: $(params.path)
+    - name: PARAM_BASIC_AUTH_PATH
+      value: $(params.basic-auth-path)
+    - name: PARAM_DEPTH
+      value: $(params.depth)
+    - name: PARAM_FETCH_TAGS
+      value: $(params.fetch-tags)
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -z "${PARAM_URL}" ]]; then
+      echo "No repository to clone"
+      printf '' > "$(step.results.commit.path)"
+      exit 0
+    fi
+    if [[ -n "${PARAM_BASIC_AUTH_PATH}" && -f "${PARAM_BASIC_AUTH_PATH}/.git-credentials" ]]; then
+      install -m 0600 "${PARAM_BASIC_AUTH_PATH}/.git-credentials" "${HOME}/.git-credentials"
+      git config --global credential.helper store
+    fi
+    git config --global --add safe.directory '*'
+    git config --global init.defaultBranch main
+    git config --global advice.detachedHead false
+
+    mkdir -p "${PARAM_PATH}"
+    cd "${PARAM_PATH}"
+    git init -q
+    git remote add origin "${PARAM_URL}" 2>/dev/null || git remote set-url origin "${PARAM_URL}"
+
+    args=(--no-tags)
+    [[ "${PARAM_FETCH_TAGS}" == "true" ]] && args=(--tags)
+    [[ "${PARAM_DEPTH}" != "0" ]] && args+=(--depth "${PARAM_DEPTH}")
+    git fetch -q "${args[@]}" origin "${PARAM_REVISION}"
+    git checkout -q --force FETCH_HEAD
+
+    git rev-parse HEAD | tr -d '\n' > "$(step.results.commit.path)"
+    echo "Checked out $(git rev-parse HEAD) from ${PARAM_URL}"

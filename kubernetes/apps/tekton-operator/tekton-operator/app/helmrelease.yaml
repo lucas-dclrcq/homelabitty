@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tekton-operator
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: tekton-operator
+  interval: 1h
+  values:
+    fullnameOverride: tekton-operator
+    installCRDs: true
+    operator:
+      autoInstallComponents: false
+      defaultTargetNamespace: tekton-pipelines
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+    webhook:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi

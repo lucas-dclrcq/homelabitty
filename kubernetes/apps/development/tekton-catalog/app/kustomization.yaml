@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./stepactions/git-clone.yaml
+  - ./stepactions/vault-read.yaml
+  - ./stepactions/docker-login.yaml
+  - ./stepactions/install-cog.yaml
+  - ./stepactions/setup-mise.yaml
+  - ./tasks/run-script.yaml
+  - ./tasks/image-build-push.yaml
+  - ./tasks/cog-release-pr.yaml
+  - ./tasks/release-version.yaml
+  - ./tasks/forgejo-release.yaml
+  - ./pipelines/release-pr.yaml
+  - ./pipelines/release.yaml

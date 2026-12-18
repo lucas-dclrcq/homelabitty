@@ -1,0 +1,68 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: release-version
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Check out the merged release commit into the source workspace and read
+    the version from its subject, "chore(version): <prefix><version>", as the
+    release pull request opened by cog-release-pr is titled.
+  params:
+    - name: url
+      type: string
+    - name: revision
+      type: string
+    - name: tag-prefix
+      type: string
+      default: v
+  results:
+    - name: version
+      type: string
+    - name: minor
+      description: MAJOR.MINOR of version.
+      type: string
+    - name: tag
+      type: string
+  workspaces:
+    - name: source
+    - name: basic-auth
+      readOnly: true
+  steps:
+    - name: clone
+      ref:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+        - name: path
+          value: $(workspaces.source.path)
+        - name: basic-auth-path
+          value: $(workspaces.basic-auth.path)
+    - name: parse
+      image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PARAM_TAG_PREFIX
+          value: $(params.tag-prefix)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        subject="$(git log -1 --format=%s)"
+        re='^chore\(version\): v?([0-9]+)\.([0-9]+)\.([0-9]+([-+][0-9A-Za-z.+-]+)?)'
+        if [[ ! "${subject}" =~ ${re} ]]; then
+          echo "Not a release commit: ${subject}" >&2
+          exit 1
+        fi
+        version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+        printf '%s' "${version}" > "$(results.version.path)"
+        printf '%s' "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" > "$(results.minor.path)"
+        printf '%s' "${PARAM_TAG_PREFIX}${version}" > "$(results.tag.path)"
+        echo "Releasing ${PARAM_TAG_PREFIX}${version}"

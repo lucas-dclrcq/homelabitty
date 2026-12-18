@@ -1,0 +1,182 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: image-build-push
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Build an image with Docker from the source workspace and push every tag.
+    Registry credentials come from Vault (REGISTRY_USERNAME and
+    REGISTRY_PASSWORD in vault-paths). With push "false" the image is only
+    built, as a CI check: set vault-paths to "" as well so no role is needed.
+  params:
+    - name: image
+      description: Repository without tag, e.g. docker.hoohoot.org/homelab/app.
+      type: string
+    - name: tags
+      type: array
+      default:
+        - latest
+    - name: dockerfile
+      type: string
+      default: Dockerfile
+    - name: context
+      type: string
+      default: "."
+    - name: labels
+      description: Extra image labels, KEY=value.
+      type: array
+      default: []
+    - name: build-args
+      description: Build arguments, KEY=value.
+      type: array
+      default: []
+    - name: push
+      type: string
+      default: "true"
+    - name: pull
+      description: Always pull the base image instead of trusting a cached one.
+      type: string
+      default: "true"
+    - name: registry
+      type: string
+      default: docker.hoohoot.org
+    - name: vault-role
+      type: string
+      default: ""
+    - name: vault-paths
+      type: string
+      default: ci/shared/harbor
+  results:
+    - name: image-digest
+      description: Digest of the pushed image, empty when push is "false".
+      type: string
+  workspaces:
+    - name: source
+  steps:
+    - name: vault-read
+      ref:
+        name: vault-read
+      params:
+        - name: role
+          value: $(params.vault-role)
+        - name: paths
+          value: $(params.vault-paths)
+    - name: docker-login
+      ref:
+        name: docker-login
+      params:
+        - name: registry
+          value: $(params.registry)
+        - name: enabled
+          value: $(params.push)
+    - name: build-push
+      image: docker.io/library/docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: HOME
+          value: /tekton/home
+        - name: DOCKER_CONFIG
+          value: /tekton/home/.docker
+        - name: PARAM_IMAGE
+          value: $(params.image)
+        - name: PARAM_DOCKERFILE
+          value: $(params.dockerfile)
+        - name: PARAM_CONTEXT
+          value: $(params.context)
+        - name: PARAM_PUSH
+          value: $(params.push)
+        - name: PARAM_PULL
+          value: $(params.pull)
+        - name: DOCKER_HOST
+          value: tcp://localhost:2376
+        - name: DOCKER_TLS_VERIFY
+          value: "1"
+        - name: DOCKER_CERT_PATH
+          value: /certs/client
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 256Mi
+      volumeMounts:
+        - name: docker-certs
+          mountPath: /certs
+          readOnly: true
+      args:
+        - --tags
+        - $(params.tags[*])
+        - --labels
+        - $(params.labels[*])
+        - --build-args
+        - $(params.build-args[*])
+      script: |
+        #!/bin/sh
+        set -eu
+        work="$(mktemp -d)"
+        : > "${work}/tags"; : > "${work}/labels"; : > "${work}/build-args"
+        list=""
+        for arg in "$@"; do
+          case "${arg}" in
+            --tags) list=tags ;;
+            --labels) list=labels ;;
+            --build-args) list=build-args ;;
+            *) printf '%s\n' "${arg}" >> "${work}/${list}" ;;
+          esac
+        done
+
+        set -- --file "${PARAM_DOCKERFILE}" \
+          --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        [ "${PARAM_PULL}" = "true" ] && set -- "$@" --pull
+        while IFS= read -r tag; do set -- "$@" --tag "${PARAM_IMAGE}:${tag}"; done < "${work}/tags"
+        while IFS= read -r label; do set -- "$@" --label "${label}"; done < "${work}/labels"
+        while IFS= read -r build_arg; do set -- "$@" --build-arg "${build_arg}"; done < "${work}/build-args"
+
+        docker build "$@" "${PARAM_CONTEXT}"
+
+        if [ "${PARAM_PUSH}" != "true" ]; then
+          echo "push is ${PARAM_PUSH}: built only"
+          printf '' > "$(results.image-digest.path)"
+          exit 0
+        fi
+        while IFS= read -r tag; do docker push "${PARAM_IMAGE}:${tag}"; done < "${work}/tags"
+        first="$(head -n 1 "${work}/tags")"
+        docker image inspect --format '{{ index .RepoDigests 0 }}' "${PARAM_IMAGE}:${first}" \
+          | sed 's/.*@//' | tr -d '\n' > "$(results.image-digest.path)"
+        echo "Pushed ${PARAM_IMAGE}@$(cat "$(results.image-digest.path)")"
+  sidecars:
+    - name: dind
+      image: docker.io/library/docker:29-dind@sha256:13e787938caa6db4659ffe840640dddf1c406e2cff139d315df75c3407345ca5
+      securityContext:
+        privileged: true
+      env:
+        - name: DOCKER_TLS_CERTDIR
+          value: /certs
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 1Gi
+        limits:
+          memory: 4Gi
+      volumeMounts:
+        - name: docker-storage
+          mountPath: /var/lib/docker
+        - name: docker-certs
+          mountPath: /certs
+      readinessProbe:
+        exec:
+          command:
+            - sh
+            - -c
+            - test -f /certs/client/ca.pem && test -f /certs/client/cert.pem && test -f /certs/client/key.pem && docker -H tcp://localhost:2376 --tlsverify --tlscacert /certs/client/ca.pem --tlscert /certs/client/cert.pem --tlskey /certs/client/key.pem info >/dev/null
+        initialDelaySeconds: 2
+        periodSeconds: 2
+  volumes:
+    - name: docker-storage
+      emptyDir: {}
+    - name: docker-certs
+      emptyDir: {}

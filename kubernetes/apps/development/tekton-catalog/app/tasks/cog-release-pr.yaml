@@ -1,0 +1,230 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: cog-release-pr
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Release-please for cocogitto repositories. Computes the next version from
+    the conventional commits since the last tag; when there is one, bumps it
+    on top of the base branch (the repository's cog.toml pre_bump_hooks do
+    the project-specific version stamping, after the optional prepare-script)
+    and force-pushes the result to release-branch, then opens or refreshes the
+    "chore(version): <tag>" pull request with the changelog as its body.
+    Merging that pull request (squash) is what the release pipeline reacts to.
+  params:
+    - name: url
+      type: string
+    - name: revision
+      type: string
+    - name: base-branch
+      type: string
+      default: main
+    - name: release-branch
+      type: string
+      default: release/next
+    - name: toolchain-image
+      description: Image for prepare-script and the cog pre_bump_hooks; needs bash and git.
+      type: string
+      default: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+    - name: prepare-script
+      description: Optional bash run before the bump, with the next version in VERSION, e.g. to regenerate files that embed it.
+      type: string
+      default: ""
+    - name: setup-mise
+      description: Install the tools of the project's mise.toml for prepare-script and the hooks.
+      type: string
+      default: "true"
+    - name: api-url
+      description: Forgejo API base of the repository; derived from url when empty.
+      type: string
+      default: ""
+    - name: git-user-name
+      type: string
+      default: Tekton
+    - name: git-user-email
+      type: string
+      default: tekton@hoohoot.org
+  results:
+    - name: version
+      description: The version proposed, empty when there is nothing to release.
+      type: string
+  workspaces:
+    - name: basic-auth
+      description: The Pipelines-as-Code git auth secret.
+      readOnly: true
+    - name: cache
+      optional: true
+  stepTemplate:
+    env:
+      - name: HOME
+        value: /tekton/home
+      - name: SRC
+        value: /workspace/source
+      - name: BASIC_AUTH
+        value: $(workspaces.basic-auth.path)
+      - name: CACHE_DIR
+        value: $(workspaces.cache.path)
+  steps:
+    - name: clone
+      ref:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+        - name: path
+          value: /workspace/source
+        - name: basic-auth-path
+          value: $(workspaces.basic-auth.path)
+        - name: depth
+          value: "0"
+        - name: fetch-tags
+          value: "true"
+    - name: install-cog
+      ref:
+        name: install-cog
+    - name: setup-mise
+      ref:
+        name: setup-mise
+      params:
+        - name: path
+          value: /workspace/source
+        - name: cache-dir
+          value: $(workspaces.cache.path)
+        - name: enabled
+          value: $(params.setup-mise)
+    - name: next-version
+      image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+      env:
+        - name: PARAM_BASE_BRANCH
+          value: $(params.base-branch)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        export PATH="/tekton/home/bin:${PATH}"
+        cd "${SRC}"
+        git checkout -q -B "${PARAM_BASE_BRANCH}"
+        if ! out="$(cog bump --auto --dry-run 2>&1)"; then
+          printf '%s\n' "${out}"
+          echo "Nothing to release"
+          printf '' > "$(results.version.path)"
+          exit 0
+        fi
+        version="$(printf '%s\n' "${out}" \
+          | grep -Ex 'v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?' | tail -n 1 || true)"
+        version="${version#v}"
+        if [[ -z "${version}" ]]; then
+          printf '%s\n' "${out}"
+          echo "Nothing to release"
+          printf '' > "$(results.version.path)"
+          exit 0
+        fi
+        echo "Next version: ${version}"
+        printf '%s' "${version}" > "$(results.version.path)"
+    - name: bump
+      image: $(params.toolchain-image)
+      env:
+        - name: PARAM_PREPARE_SCRIPT
+          value: $(params.prepare-script)
+        - name: PARAM_BASE_BRANCH
+          value: $(params.base-branch)
+        - name: PARAM_RELEASE_BRANCH
+          value: $(params.release-branch)
+        - name: PARAM_GIT_USER_NAME
+          value: $(params.git-user-name)
+        - name: PARAM_GIT_USER_EMAIL
+          value: $(params.git-user-email)
+      computeResources:
+        requests:
+          cpu: "1"
+          memory: 1Gi
+        limits:
+          memory: 6Gi
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        version="$(cat "$(results.version.path)")"
+        [[ -n "${version}" ]] || exit 0
+        export MISE_DATA_DIR="${CACHE_DIR:+${CACHE_DIR}/mise}"
+        export MISE_DATA_DIR="${MISE_DATA_DIR:-/tekton/home/.local/share/mise}"
+        export PATH="/tekton/home/bin:${MISE_DATA_DIR}/shims:${PATH}"
+        cd "${SRC}"
+        git config user.name "${PARAM_GIT_USER_NAME}"
+        git config user.email "${PARAM_GIT_USER_EMAIL}"
+        git config commit.gpgsign false
+        git config tag.gpgsign false
+        git checkout -q -B "${PARAM_BASE_BRANCH}"
+
+        if [[ -n "${PARAM_PREPARE_SCRIPT}" ]]; then
+          VERSION="${version}" bash -euo pipefail -c "${PARAM_PREPARE_SCRIPT}"
+        fi
+        cog bump --version "${version}" --skip-untracked
+
+        tag="$(git tag --points-at HEAD | head -n 1)"
+        mkdir -p /tekton/home/.ci
+        printf '%s' "${tag}" > /tekton/home/.ci/tag
+        if ! cog changelog --at "${tag}" > /tekton/home/.ci/changelog.md 2>/dev/null || [[ ! -s /tekton/home/.ci/changelog.md ]]; then
+          awk 'f && /^- - -$/ {exit} /^- - -$/ {f=1; next} f' CHANGELOG.md > /tekton/home/.ci/changelog.md || true
+        fi
+        git tag --points-at HEAD | xargs -r git tag -d
+        git push --force origin "HEAD:refs/heads/${PARAM_RELEASE_BRANCH}"
+    - name: pull-request
+      image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+      env:
+        - name: PARAM_URL
+          value: $(params.url)
+        - name: PARAM_API_URL
+          value: $(params.api-url)
+        - name: PARAM_BASE_BRANCH
+          value: $(params.base-branch)
+        - name: PARAM_RELEASE_BRANCH
+          value: $(params.release-branch)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        [[ -s "$(results.version.path)" ]] || exit 0
+        api_base() {
+          if [[ -n "${PARAM_API_URL}" ]]; then
+            printf '%s' "${PARAM_API_URL%/}"
+            return
+          fi
+          local url="${PARAM_URL%.git}" path
+          path="${url#*://*/}"
+          printf '%s/api/v1/repos/%s' "${url%/"${path}"}" "${path}"
+        }
+        api() {
+          curl -fsS -H "Authorization: token $(cat "${BASIC_AUTH}/git-provider-token")" \
+            -H "Content-Type: application/json" "$@"
+        }
+        API="$(api_base)"
+        tag="$(cat /tekton/home/.ci/tag)"
+        title="chore(version): ${tag}"
+        payload="$(jq -n --arg title "${title}" --rawfile body /tekton/home/.ci/changelog.md \
+          --arg head "${PARAM_RELEASE_BRANCH}" --arg base "${PARAM_BASE_BRANCH}" \
+          '{title: $title, body: $body, head: $head, base: $base}')"
+
+        number=""
+        page=1
+        while :; do
+          batch="$(api "${API}/pulls?state=open&limit=50&page=${page}")"
+          [[ "$(jq 'length' <<< "${batch}")" -eq 0 ]] && break
+          number="$(jq -r --arg h "${PARAM_RELEASE_BRANCH}" --arg b "${PARAM_BASE_BRANCH}" \
+            'map(select(.head.ref == $h and .base.ref == $b)) | first | .number // empty' <<< "${batch}")"
+          [[ -n "${number}" ]] && break
+          page=$((page + 1))
+        done
+
+        if [[ -n "${number}" ]]; then
+          api -X PATCH "${API}/pulls/${number}" -d "$(jq '{title, body}' <<< "${payload}")" > /dev/null
+          echo "Updated pull request #${number}: ${title}"
+        else
+          number="$(api -X POST "${API}/pulls" -d "${payload}" | jq -r '.number')"
+          echo "Opened pull request #${number}: ${title}"
+        fi

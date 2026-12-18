@@ -1,0 +1,155 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: run-script
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    The equivalent of a GitHub Actions job: optionally check out url at
+    revision into the source workspace, install the tools pinned in the
+    project's mise.toml, load secrets from Vault into the environment, then
+    run a bash script in an image of the project's choosing, with a Docker
+    daemon reachable through DOCKER_HOST (Testcontainers, docker build).
+    CACHE_DIR points at the cache workspace when one is bound and is empty
+    otherwise; mise keeps its tools there.
+  params:
+    - name: image
+      type: string
+    - name: script
+      type: string
+    - name: workdir
+      description: Directory relative to the source workspace.
+      type: string
+      default: "."
+    - name: url
+      description: Repository to check out first; nothing is cloned when empty.
+      type: string
+      default: ""
+    - name: revision
+      type: string
+      default: ""
+    - name: setup-mise
+      type: string
+      default: "true"
+    - name: vault-role
+      type: string
+      default: ""
+    - name: vault-paths
+      type: string
+      default: ""
+  workspaces:
+    - name: source
+    - name: cache
+      optional: true
+    - name: basic-auth
+      description: The Pipelines-as-Code git auth secret, needed with url.
+      optional: true
+      readOnly: true
+  steps:
+    - name: clone
+      ref:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.url)
+        - name: revision
+          value: $(params.revision)
+        - name: path
+          value: $(workspaces.source.path)
+        - name: basic-auth-path
+          value: $(workspaces.basic-auth.path)
+    - name: setup-mise
+      ref:
+        name: setup-mise
+      params:
+        - name: path
+          value: $(workspaces.source.path)/$(params.workdir)
+        - name: cache-dir
+          value: $(workspaces.cache.path)
+        - name: enabled
+          value: $(params.setup-mise)
+    - name: vault-read
+      ref:
+        name: vault-read
+      params:
+        - name: role
+          value: $(params.vault-role)
+        - name: paths
+          value: $(params.vault-paths)
+    - name: run
+      image: $(params.image)
+      workingDir: $(workspaces.source.path)/$(params.workdir)
+      env:
+        - name: HOME
+          value: /tekton/home
+        - name: CACHE_DIR
+          value: $(workspaces.cache.path)
+        - name: PARAM_SCRIPT
+          value: $(params.script)
+        - name: DOCKER_HOST
+          value: tcp://localhost:2376
+        - name: DOCKER_TLS_VERIFY
+          value: "1"
+        - name: DOCKER_CERT_PATH
+          value: /certs/client
+      computeResources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+          ephemeral-storage: 10Gi
+        limits:
+          memory: 8Gi
+      volumeMounts:
+        - name: docker-certs
+          mountPath: /certs
+          readOnly: true
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        if [[ -s /tekton/home/.ci/env ]]; then
+          set -a
+          . /tekton/home/.ci/env
+          set +a
+        fi
+        git config --global --add safe.directory '*' 2>/dev/null || true
+        export MISE_DATA_DIR="${CACHE_DIR:+${CACHE_DIR}/mise}"
+        export MISE_DATA_DIR="${MISE_DATA_DIR:-/tekton/home/.local/share/mise}"
+        export PATH="/tekton/home/bin:${MISE_DATA_DIR}/shims:${PATH}"
+        exec bash -euo pipefail -c "${PARAM_SCRIPT}"
+  sidecars:
+    - name: dind
+      image: docker.io/library/docker:29-dind@sha256:13e787938caa6db4659ffe840640dddf1c406e2cff139d315df75c3407345ca5
+      securityContext:
+        privileged: true
+      env:
+        - name: DOCKER_TLS_CERTDIR
+          value: /certs
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 1Gi
+        limits:
+          memory: 4Gi
+      volumeMounts:
+        - name: docker-storage
+          mountPath: /var/lib/docker
+        - name: docker-certs
+          mountPath: /certs
+      readinessProbe:
+        exec:
+          command:
+            - sh
+            - -c
+            - test -f /certs/client/ca.pem && test -f /certs/client/cert.pem && test -f /certs/client/key.pem && docker -H tcp://localhost:2376 --tlsverify --tlscacert /certs/client/ca.pem --tlscert /certs/client/cert.pem --tlskey /certs/client/key.pem info >/dev/null
+        initialDelaySeconds: 2
+        periodSeconds: 2
+  volumes:
+    - name: docker-storage
+      emptyDir: {}
+    - name: docker-certs
+      emptyDir: {}

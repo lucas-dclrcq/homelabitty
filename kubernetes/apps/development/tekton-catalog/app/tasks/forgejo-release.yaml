@@ -1,0 +1,79 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: forgejo-release
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Create the tag and the Forgejo release for it in one API call, pointing at
+    commit. The body is the newest section of the changelog (cocogitto
+    separates sections with "- - -"). Does nothing if the release exists.
+  params:
+    - name: url
+      type: string
+    - name: tag
+      type: string
+    - name: commit
+      type: string
+    - name: changelog
+      description: Changelog path relative to the source workspace; empty for no body.
+      type: string
+      default: CHANGELOG.md
+    - name: api-url
+      type: string
+      default: ""
+  workspaces:
+    - name: source
+    - name: basic-auth
+      readOnly: true
+  steps:
+    - name: release
+      image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: BASIC_AUTH
+          value: $(workspaces.basic-auth.path)
+        - name: PARAM_URL
+          value: $(params.url)
+        - name: PARAM_API_URL
+          value: $(params.api-url)
+        - name: PARAM_TAG
+          value: $(params.tag)
+        - name: PARAM_COMMIT
+          value: $(params.commit)
+        - name: PARAM_CHANGELOG
+          value: $(params.changelog)
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        api_base() {
+          if [[ -n "${PARAM_API_URL}" ]]; then
+            printf '%s' "${PARAM_API_URL%/}"
+            return
+          fi
+          local url="${PARAM_URL%.git}" path
+          path="${url#*://*/}"
+          printf '%s/api/v1/repos/%s' "${url%/"${path}"}" "${path}"
+        }
+        api() {
+          curl -fsS -H "Authorization: token $(cat "${BASIC_AUTH}/git-provider-token")" \
+            -H "Content-Type: application/json" "$@"
+        }
+        API="$(api_base)"
+        if api "${API}/releases/tags/${PARAM_TAG}" > /dev/null 2>&1; then
+          echo "Release ${PARAM_TAG} already exists"
+          exit 0
+        fi
+        body=""
+        if [[ -n "${PARAM_CHANGELOG}" && -f "${PARAM_CHANGELOG}" ]]; then
+          body="$(awk 'f && /^- - -$/ {exit} /^- - -$/ {f=1; next} f' "${PARAM_CHANGELOG}")"
+        fi
+        jq -n --arg tag "${PARAM_TAG}" --arg commit "${PARAM_COMMIT}" --arg body "${body}" \
+          '{tag_name: $tag, target_commitish: $commit, name: $tag, body: $body, draft: false, prerelease: false}' \
+          | api -X POST "${API}/releases" --data-binary @- \
+          | jq -r '"Released " + .tag_name + ": " + .html_url'

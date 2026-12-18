@@ -145,7 +145,7 @@ spec:
         security:
           INSTALL_LOCK: true
         webhook:
-          ALLOWED_HOST_LIST: "external,webhook-receiver.flux-system.svc.cluster.local,konflate.flux-system.svc.cluster.local,kritika.hoohoot.org"
+          ALLOWED_HOST_LIST: "external,webhook-receiver.flux-system.svc.cluster.local,konflate.flux-system.svc.cluster.local,pipelines-as-code-controller.tekton-pipelines.svc.cluster.local,kritika.hoohoot.org"
         authorized_integration:
           ALLOWED_DOMAINS: "kritika.hoohoot.org"
       oauth:

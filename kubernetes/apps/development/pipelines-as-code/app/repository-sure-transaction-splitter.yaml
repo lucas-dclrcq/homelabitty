@@ -1,0 +1,17 @@
+---
+apiVersion: pipelinesascode.tekton.dev/v1alpha1
+kind: Repository
+metadata:
+  name: sure-transaction-splitter
+spec:
+  url: https://git.hoohoot.org/lucasd/sure-transaction-splitter
+  concurrency_limit: 1
+  git_provider:
+    type: forgejo
+    url: http://forgejo-http.development.svc.cluster.local:3000
+    secret:
+      name: pac-forgejo
+      key: provider.token
+    webhook_secret:
+      name: pac-forgejo
+      key: webhook.secret

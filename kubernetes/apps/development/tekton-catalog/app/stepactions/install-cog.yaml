@@ -1,0 +1,36 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: install-cog
+spec:
+  description: >-
+    Put a static cocogitto binary in bin-dir, shared with the following steps
+    through /tekton/home, so they can run cog from any image.
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  params:
+    - name: bin-dir
+      type: string
+      default: /tekton/home/bin
+  env:
+    - name: HOME
+      value: /tekton/home
+    - name: PARAM_BIN_DIR
+      value: $(params.bin-dir)
+    # renovate: datasource=github-releases depName=cocogitto/cocogitto
+    - name: COG_VERSION
+      value: "7.0.0"
+    - name: COG_SHA256
+      value: e03938ff2c4c86d71c00c0f3284dbbe95c5ca76fe34a51f33e945c23010d59bb
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    archive="${tmp}/cog.tar.gz"
+    curl -fsSL -o "${archive}" \
+      "https://github.com/cocogitto/cocogitto/releases/download/${COG_VERSION}/cocogitto-${COG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+    echo "${COG_SHA256}  ${archive}" | sha256sum --check --strict
+    tar -xzf "${archive}" -C "${tmp}"
+    mkdir -p "${PARAM_BIN_DIR}"
+    install -m 0755 "$(find "${tmp}" -type f -name cog -print -quit)" "${PARAM_BIN_DIR}/cog"
+    "${PARAM_BIN_DIR}/cog" --version

@@ -96,6 +96,7 @@ Each namespace directory has a `kustomization.yaml` that includes the `common` c
 - **Storage**: Rook Ceph, NFS (TrueNAS), MinIO, Garage, VolSync backups
 - **Databases**: CrunchyData PGO (PostgreSQL Operator) with pgBackRest
 - **Monitoring**: Prometheus + Grafana + Loki + Alloy (observability namespace)
+- **CI**: Tekton + Pipelines-as-Code, installed by the Tekton Operator (`tekton-operator` namespace, `TektonConfig` in `tekton-operator/tekton-operator/config`, components in `tekton-pipelines`, dashboard at `tekton.hoohoot.xyz`). Forgejo webhooks reach the PaC controller in-cluster; PipelineRuns live in each project's `.tekton/` and run in `development`. Reusable StepActions/Tasks/Pipelines (git clone, Vault secrets, image build/push, release-please-style releases with cocogitto) are in `kubernetes/apps/development/tekton-catalog` (see its README); per-project `Repository` CRs and ServiceAccounts in `kubernetes/apps/development/pipelines-as-code`, Vault access via `just vault ci-role <project>`. `development/forgejo-runner` (Forgejo Actions) is still running for the repos not migrated yet.
 
 ### Talos Management
 

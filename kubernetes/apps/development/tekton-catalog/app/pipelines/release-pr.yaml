@@ -1,0 +1,78 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: release-pr
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Keep a "chore(version): <tag>" pull request open with the next version
+    and its changelog, release-please style. Run it on every push to the base
+    branch except the release commit itself.
+  params:
+    - name: repo-url
+      type: string
+    - name: revision
+      type: string
+    - name: base-branch
+      type: string
+      default: main
+    - name: release-branch
+      type: string
+      default: release/next
+    - name: toolchain-image
+      type: string
+      default: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+    - name: prepare-script
+      type: string
+      default: ""
+    - name: setup-mise
+      type: string
+      default: "true"
+    - name: api-url
+      type: string
+      default: ""
+  workspaces:
+    - name: basic-auth
+    - name: cache
+      optional: true
+  results:
+    - name: version
+      value: $(tasks.release-pr.results.version)
+  tasks:
+    - name: release-pr
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: cog-release-pr
+          - name: namespace
+            value: development
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+        - name: base-branch
+          value: $(params.base-branch)
+        - name: release-branch
+          value: $(params.release-branch)
+        - name: toolchain-image
+          value: $(params.toolchain-image)
+        - name: prepare-script
+          value: $(params.prepare-script)
+        - name: setup-mise
+          value: $(params.setup-mise)
+        - name: api-url
+          value: $(params.api-url)
+      workspaces:
+        - name: basic-auth
+          workspace: basic-auth
+        - name: cache
+          workspace: cache

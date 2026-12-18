@@ -1,0 +1,68 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: docker-login
+spec:
+  description: >-
+    Write a Docker config.json holding registry credentials read from the
+    env file vault-read produced (REGISTRY_USERNAME and REGISTRY_PASSWORD by
+    default). Steps that push point DOCKER_CONFIG at docker-config-dir.
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  params:
+    - name: registry
+      type: string
+      default: docker.hoohoot.org
+    - name: env-file
+      type: string
+      default: /tekton/home/.ci/env
+    - name: username-key
+      type: string
+      default: REGISTRY_USERNAME
+    - name: password-key
+      type: string
+      default: REGISTRY_PASSWORD
+    - name: docker-config-dir
+      type: string
+      default: /tekton/home/.docker
+    - name: enabled
+      type: string
+      default: "true"
+  env:
+    - name: HOME
+      value: /tekton/home
+    - name: PARAM_REGISTRY
+      value: $(params.registry)
+    - name: PARAM_ENV_FILE
+      value: $(params.env-file)
+    - name: PARAM_USERNAME_KEY
+      value: $(params.username-key)
+    - name: PARAM_PASSWORD_KEY
+      value: $(params.password-key)
+    - name: PARAM_DOCKER_CONFIG_DIR
+      value: $(params.docker-config-dir)
+    - name: PARAM_ENABLED
+      value: $(params.enabled)
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ "${PARAM_ENABLED}" != "true" ]]; then
+      echo "Registry login disabled"
+      exit 0
+    fi
+    set -a
+    # shellcheck disable=SC1090
+    . "${PARAM_ENV_FILE}"
+    set +a
+    username="${!PARAM_USERNAME_KEY:?${PARAM_USERNAME_KEY} missing from ${PARAM_ENV_FILE}}"
+    password="${!PARAM_PASSWORD_KEY:?${PARAM_PASSWORD_KEY} missing from ${PARAM_ENV_FILE}}"
+
+    mkdir -p "${PARAM_DOCKER_CONFIG_DIR}"
+    umask 077
+    config="${PARAM_DOCKER_CONFIG_DIR}/config.json"
+    [[ -s "${config}" ]] || echo '{}' > "${config}"
+    auth="$(printf '%s:%s' "${username}" "${password}" | base64 -w0)"
+    jq --arg r "${PARAM_REGISTRY}" --arg a "${auth}" '.auths[$r] = {auth: $a}' "${config}" > "${config}.tmp"
+    mv "${config}.tmp" "${config}"
+    chmod 0644 "${config}"
+    echo "Logged in to ${PARAM_REGISTRY} as ${username}"

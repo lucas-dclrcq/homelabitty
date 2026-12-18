@@ -1,0 +1,184 @@
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: release
+  labels:
+    egress.home.arpa/forgejo: allow
+    egress.home.arpa/gateway-external: allow
+    egress.home.arpa/internet: allow
+    egress.home.arpa/vault: allow
+spec:
+  description: >-
+    Publish the release the merged "chore(version): <tag>" pull request
+    describes: optional build script, image built and pushed as <version>,
+    <major>.<minor> and latest, then the tag and the Forgejo release. The tag
+    is created last, so a failed build leaves no tag behind and the run can
+    simply be retried.
+  params:
+    - name: repo-url
+      type: string
+    - name: revision
+      type: string
+    - name: image
+      description: Repository without tag, e.g. docker.hoohoot.org/homelab/app.
+      type: string
+    - name: dockerfile
+      type: string
+      default: Dockerfile
+    - name: context
+      type: string
+      default: "."
+    - name: labels
+      description: Extra image labels, KEY=value.
+      type: array
+      default: []
+    - name: build-image
+      type: string
+      default: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+    - name: build-script
+      description: Bash run before the image build (tests, packaging); skipped when empty.
+      type: string
+      default: ""
+    - name: build-vault-paths
+      description: Vault paths whose keys are exported to build-script.
+      type: string
+      default: ""
+    - name: vault-role
+      type: string
+    - name: registry-vault-paths
+      type: string
+      default: ci/shared/harbor
+    - name: tag-prefix
+      type: string
+      default: v
+    - name: api-url
+      type: string
+      default: ""
+  workspaces:
+    - name: source
+    - name: basic-auth
+    - name: cache
+      optional: true
+  results:
+    - name: version
+      value: $(tasks.version.results.version)
+    - name: image-digest
+      value: $(tasks.image.results.image-digest)
+  tasks:
+    - name: version
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: release-version
+          - name: namespace
+            value: development
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+        - name: tag-prefix
+          value: $(params.tag-prefix)
+      workspaces:
+        - name: source
+          workspace: source
+        - name: basic-auth
+          workspace: basic-auth
+    - name: build
+      runAfter:
+        - version
+      when:
+        - input: $(params.build-script)
+          operator: notin
+          values:
+            - ""
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: run-script
+          - name: namespace
+            value: development
+      params:
+        - name: image
+          value: $(params.build-image)
+        - name: script
+          value: $(params.build-script)
+        - name: vault-role
+          value: $(params.vault-role)
+        - name: vault-paths
+          value: $(params.build-vault-paths)
+      workspaces:
+        - name: source
+          workspace: source
+        - name: cache
+          workspace: cache
+    - name: image
+      runAfter:
+        - build
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: image-build-push
+          - name: namespace
+            value: development
+      params:
+        - name: image
+          value: $(params.image)
+        - name: dockerfile
+          value: $(params.dockerfile)
+        - name: context
+          value: $(params.context)
+        - name: tags
+          value:
+            - $(tasks.version.results.version)
+            - $(tasks.version.results.minor)
+            - latest
+        - name: labels
+          value:
+            - org.opencontainers.image.version=$(tasks.version.results.version)
+            - org.opencontainers.image.revision=$(params.revision)
+            - org.opencontainers.image.source=$(params.repo-url)
+            - $(params.labels[*])
+        - name: vault-role
+          value: $(params.vault-role)
+        - name: vault-paths
+          value: $(params.registry-vault-paths)
+      workspaces:
+        - name: source
+          workspace: source
+    - name: forgejo-release
+      runAfter:
+        - image
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: forgejo-release
+          - name: namespace
+            value: development
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: tag
+          value: $(tasks.version.results.tag)
+        - name: commit
+          value: $(params.revision)
+        - name: api-url
+          value: $(params.api-url)
+      workspaces:
+        - name: source
+          workspace: source
+        - name: basic-auth
+          workspace: basic-auth

@@ -1,0 +1,57 @@
+---
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+spec:
+  targetNamespace: tekton-pipelines
+  profile: all
+  chain:
+    disabled: true
+  result:
+    disabled: true
+    is_external_db: false
+  trigger:
+    disabled: true
+  pruner:
+    disabled: false
+    schedule: "0 4 * * *"
+    resources:
+      - pipelinerun
+    keep: 20
+  pipeline:
+    enable-api-fields: beta
+    enable-cluster-resolver: true
+    enable-step-actions: true
+    coschedule: pipelineruns
+    options:
+      configMaps:
+        cluster-resolver-config:
+          data:
+            default-kind: task
+            default-namespace: development
+            allowed-namespaces: development
+  dashboard:
+    readonly: true
+    options:
+      deployments:
+        tekton-dashboard:
+          spec:
+            template:
+              metadata:
+                labels:
+                  ingress.home.arpa/gateway-internal: allow
+  platforms:
+    kubernetes:
+      pipelinesAsCode:
+        enable: true
+        settings:
+          application-name: Tekton
+          tekton-dashboard-url: https://tekton.hoohoot.xyz
+          error-log-snippet: "true"
+          error-log-snippet-number-of-lines: "10"
+          enable-cancel-in-progress-on-pull-requests: "true"
+          default-max-keep-runs: "10"
+          max-keep-run-upper-limit: "50"
+          secret-auto-create: "true"
+          remember-ok-to-test: "false"

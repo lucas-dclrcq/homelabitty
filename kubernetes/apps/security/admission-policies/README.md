@@ -33,8 +33,8 @@ Enrolled — the complement of the network-policy exemption list
 (`kube-system/cilium/netpols/platform/system-namespaces.yaml`): ai, auth, default, development,
 downloads, friends, home, infrastructure, matrix, media, network, observability,
 security, vault. The system namespaces (kube-system, flux-system, rook-ceph,
-cert-manager, external-secrets, kopiur-system, openebs-system, system-upgrade)
-are **not** enrolled on purpose: they run the privileged workloads that make
+cert-manager, external-secrets, kopiur-system, openebs-system, system-upgrade,
+tekton-operator and the tekton-pipelines namespace it manages) are **not** enrolled on purpose: they run the privileged workloads that make
 the cluster work, and an operator that cannot create its pods takes the cluster
 with it.
 

@@ -43,3 +43,17 @@ oidc-access: policies
             vault write identity/group-alias name="${group}" mount_accessor="${accessor}" canonical_id="${group_id}" >/dev/null; \
         fi; \
     done
+
+[doc('Write the ci-<project> policy and its Kubernetes auth role, bound to the ServiceAccount development/tekton-<project>')]
+ci-role project:
+    vault token lookup >/dev/null || just log fatal "No valid Vault token, export VAULT_TOKEN with a privileged token"
+    test -f "{{ policies_dir }}/ci-{{ project }}.hcl" || just log fatal "Missing policy" "file" "{{ policies_dir }}/ci-{{ project }}.hcl"
+    just log info "Writing policy" "name" "ci-{{ project }}"
+    vault policy write "ci-{{ project }}" "{{ policies_dir }}/ci-{{ project }}.hcl"
+    just log info "Writing Kubernetes auth role" "role" "ci-{{ project }}" "serviceaccount" "development/tekton-{{ project }}"
+    vault write "auth/kubernetes/role/ci-{{ project }}" \
+        bound_service_account_names="tekton-{{ project }}" \
+        bound_service_account_namespaces=development \
+        token_policies="ci-{{ project }}" \
+        token_ttl=15m \
+        token_max_ttl=1h >/dev/null

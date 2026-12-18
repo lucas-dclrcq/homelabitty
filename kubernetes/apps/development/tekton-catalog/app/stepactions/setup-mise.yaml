@@ -1,0 +1,69 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: setup-mise
+spec:
+  description: >-
+    Install the tools a project pins in mise.toml (or .mise.toml), like
+    actions/setup-*. mise lands in /tekton/home/bin; the tools in
+    <cache-dir>/mise when a cache directory is given, so later runs reuse
+    them, else in /tekton/home/.local/share/mise. Later steps put
+    "$MISE_DATA_DIR/shims" on PATH, with MISE_DATA_DIR computed the same way.
+    Does nothing when the directory has no mise configuration.
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  params:
+    - name: path
+      description: Directory holding mise.toml.
+      type: string
+    - name: cache-dir
+      type: string
+      default: ""
+    - name: enabled
+      type: string
+      default: "true"
+  env:
+    - name: HOME
+      value: /tekton/home
+    - name: PARAM_PATH
+      value: $(params.path)
+    - name: PARAM_CACHE_DIR
+      value: $(params.cache-dir)
+    - name: PARAM_ENABLED
+      value: $(params.enabled)
+    # renovate: datasource=github-releases depName=jdx/mise
+    - name: MISE_VERSION
+      value: v2026.12.11
+    - name: MISE_SHA256_X64
+      value: 5096d3136955bbb50a224aae8eb98672f2063600883ecde30a6e707215745b11
+    - name: MISE_SHA256_ARM64
+      value: c24e812a8f39eddf46f8587f4713e9cff0cbde0803227f68d7928bf0f6267235
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ "${PARAM_ENABLED}" != "true" ]]; then
+      echo "mise setup disabled"
+      exit 0
+    fi
+    cd "${PARAM_PATH}"
+    if [[ ! -f mise.toml && ! -f .mise.toml ]]; then
+      echo "No mise configuration in ${PARAM_PATH}"
+      exit 0
+    fi
+    case "$(uname -m)" in
+      x86_64) arch=x64; sha="${MISE_SHA256_X64}" ;;
+      aarch64) arch=arm64; sha="${MISE_SHA256_ARM64}" ;;
+      *) echo "Unsupported architecture $(uname -m)" >&2; exit 1 ;;
+    esac
+    mkdir -p /tekton/home/bin
+    curl -fsSL -o /tekton/home/bin/mise \
+      "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-${arch}"
+    echo "${sha}  /tekton/home/bin/mise" | sha256sum --check --strict
+    chmod 0755 /tekton/home/bin/mise
+
+    export MISE_DATA_DIR="${PARAM_CACHE_DIR:+${PARAM_CACHE_DIR}/mise}"
+    export MISE_DATA_DIR="${MISE_DATA_DIR:-/tekton/home/.local/share/mise}"
+    export MISE_YES=1
+    /tekton/home/bin/mise trust --all
+    /tekton/home/bin/mise install
+    /tekton/home/bin/mise ls --current

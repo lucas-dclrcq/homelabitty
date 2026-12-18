@@ -1,0 +1,67 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: vault-read
+spec:
+  description: >-
+    Log in to Vault with the pod's ServiceAccount (Kubernetes auth) and append
+    every key of the given KV v2 secrets (mount "apps") to an env file, as
+    shell-quoted KEY=value lines. Later steps load it with
+    'set -a; . /tekton/home/.ci/env; set +a'. Paths are space-separated and
+    relative to the mount, e.g. "ci/shared/harbor ci/my-project". A later path
+    overrides a key of an earlier one. Nothing is read when paths is empty.
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  params:
+    - name: role
+      description: Vault Kubernetes auth role, ci-<project> by convention.
+      type: string
+      default: ""
+    - name: paths
+      type: string
+      default: ""
+    - name: env-file
+      type: string
+      default: /tekton/home/.ci/env
+    - name: vault-addr
+      type: string
+      default: http://vault.vault.svc.cluster.local:8200
+  env:
+    - name: HOME
+      value: /tekton/home
+    - name: PARAM_ROLE
+      value: $(params.role)
+    - name: PARAM_PATHS
+      value: $(params.paths)
+    - name: PARAM_ENV_FILE
+      value: $(params.env-file)
+    - name: VAULT_ADDR
+      value: $(params.vault-addr)
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -z "${PARAM_PATHS// }" ]]; then
+      echo "No Vault path requested"
+      exit 0
+    fi
+    if [[ -z "${PARAM_ROLE}" ]]; then
+      echo "vault-read: the role param is required when paths is set" >&2
+      exit 1
+    fi
+
+    jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+    token="$(jq -nc --arg role "${PARAM_ROLE}" --arg jwt "${jwt}" '{role: $role, jwt: $jwt}' \
+      | curl -fsS -X POST --data-binary @- "${VAULT_ADDR}/v1/auth/kubernetes/login" \
+      | jq -er '.auth.client_token')"
+
+    mkdir -p "$(dirname "${PARAM_ENV_FILE}")"
+    umask 077
+    touch "${PARAM_ENV_FILE}"
+    for path in ${PARAM_PATHS}; do
+      data="$(curl -fsS -H "X-Vault-Token: ${token}" "${VAULT_ADDR}/v1/apps/data/${path}" | jq -ec '.data.data')"
+      jq -r 'to_entries[] | "\(.key)=\(.value | tostring | @sh)"' <<< "${data}" >> "${PARAM_ENV_FILE}"
+      echo "Loaded ${path}: $(jq -r 'keys | join(", ")' <<< "${data}")"
+    done
+    chmod 0644 "${PARAM_ENV_FILE}"
+
+    curl -fsS -X POST -H "X-Vault-Token: ${token}" "${VAULT_ADDR}/v1/auth/token/revoke-self" >/dev/null || true
