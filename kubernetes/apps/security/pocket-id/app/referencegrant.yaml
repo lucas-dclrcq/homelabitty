@@ -24,6 +24,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: media
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: tekton-pipelines
   to:
     - group: ""
       kind: Service
