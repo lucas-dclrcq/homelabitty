@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: docker.hoohoot.org/first-try/app
-              tag: 0.29.0@sha256:8c745c56ce5685724ee4ed93ffaaece35ffaefdd139818b8d1a02daad56eb954
+              tag: 0.30.0@sha256:04c210b7712a1b81d8293a9d3f8392e5dd9f40f641637dd778feaf2f074adf70
             env:
               FIRST_TRY_OIDC_ISSUER: &issuer https://auth.staging.first-try.app/realms/first-try
               # Keycloak's keys, and the realm the API's client signs in to, read inside the namespace.
