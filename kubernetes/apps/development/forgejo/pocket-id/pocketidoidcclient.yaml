@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: forgejo
+spec:
+  name: Forgejo
+  notes: Git hosting
+  clientID: forgejo
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://git.hoohoot.org
+  callbackUrls:
+    - https://git.hoohoot.org/user/oauth2/Authentik/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: developers
+      namespace: security
+  secret:
+    name: forgejo-pocket-id-oidc
+    keys:
+      clientID: key
+      clientSecret: secret

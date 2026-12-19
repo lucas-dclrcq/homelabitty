@@ -140,7 +140,7 @@ spec:
         oauth2_client:
           ENABLE_AUTO_REGISTRATION: true
           USERNAME: preferred_username
-          UPDATE_AVATAR: true
+          UPDATE_AVATAR: false
           ACCOUNT_LINKING: auto
         security:
           INSTALL_LOCK: true
@@ -151,6 +151,6 @@ spec:
       oauth:
         - name: Authentik
           provider: openidConnect
-          existingSecret: forgejo-secret
-          autoDiscoverUrl: "https://sso.hoohoot.org/application/o/forgejo/.well-known/openid-configuration"
+          existingSecret: forgejo-pocket-id-oidc
+          autoDiscoverUrl: "https://id.hoohoot.org/.well-known/openid-configuration"
           scopes: "openid profile email"

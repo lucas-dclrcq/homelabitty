@@ -18,6 +18,7 @@ spec:
       namespace: external-secrets
     - name: dragonfly
       namespace: infrastructure
+    - name: forgejo-pocket-id
   path: ./kubernetes/apps/development/forgejo/app
   prune: true
   sourceRef:
@@ -30,3 +31,32 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 20Gi
+---
+# Forgejo uses the Recreate strategy and its init container reads the client
+# secret, so the secret has to exist before the HelmRelease rolls out.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app forgejo-pocket-id
+  namespace: &namespace development
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: pocket-id
+      namespace: security
+  path: ./kubernetes/apps/development/forgejo/pocket-id
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  wait: true
+  healthCheckExprs:
+    - apiVersion: pocketid.internal/v1alpha1
+      kind: PocketIDOIDCClient
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+  interval: 1h
