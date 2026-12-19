@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 17.3.4
-    digest: sha256:2a8488a2a887708cc84ba5fa93a22ffc28d348710db3761ac0df515a366c22e6
+    tag: 17.3.5
+    digest: sha256:14f3dbbda6c1a810a0f6245d75f16f8339dbc689e6988f904ec0868842bd133b
   url: oci://code.forgejo.org/forgejo-helm/forgejo
