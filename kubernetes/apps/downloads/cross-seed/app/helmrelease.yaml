@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cross-seed
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  values:
+    controllers:
+      cross-seed:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/cross-seed/cross-seed
+              tag: 6.13.10@sha256:9485158e070d710118140c5b043b2e9f1217b6e97d5b6455febcef912d54a967
+            args: ["daemon"]
+            env:
+              TZ: Europe/Paris
+            envFrom:
+              - secretRef:
+                  name: cross-seed-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/ping
+                    port: &port 2468
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/ping
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      labels:
+        egress.home.arpa/prowlarr: allow
+        egress.home.arpa/qbittorrent: allow
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1026
+        runAsGroup: 1500
+        fsGroup: 1500
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    persistence:
+      config:
+        existingClaim: cross-seed
+      config-file:
+        type: configMap
+        name: cross-seed-configmap
+        globalMounts:
+          - path: /config/config.js
+            subPath: config.js
+            readOnly: true
+      media:
+        type: nfs
+        server: "truenas.lulice.lan"
+        path: /mnt/tank/Media/Downloads/qbittorrent
+        globalMounts:
+          - path: /media/Downloads/qbittorrent
+      tmp:
+        type: emptyDir

@@ -10,6 +10,7 @@ resources:
   - ./sabnzbd/ks.yaml
   - ./qbittorrent/ks.yaml
   - ./brrpolice/ks.yaml
+  - ./cross-seed/ks.yaml
   - ./droppedneedle/ks.yaml
   - ./lidarr/ks.yaml
   - ./recyclarr/ks.yaml
