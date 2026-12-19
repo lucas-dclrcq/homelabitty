@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lennart-k/rustical
-              tag: 0.20.2@sha256:b11112562444e3eb765c8b692d5799e535d98446ff75f0583a2d9d350468cb71
+              tag: 0.20.3@sha256:c044e96c91d85ba47cbf64db1d11046283ee198eb86a6807cfd2aa79b9fac448
 
             env:
               RUSTICAL_HTTP__HOST: "::"
