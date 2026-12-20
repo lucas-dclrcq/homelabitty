@@ -99,10 +99,10 @@ never engaged and `cilium-dbg fqdn cache list` was empty on all six agents.
 - [x] **`ai/hermes` is the first carrier** of `dns.home.arpa/l7`, and lost
       `egress.home.arpa/internet-https` in the same move — that label handed it
       the whole internet on 443 and made its own `toFQDNs` allowlist
-      decorative. Hermes has since been removed; `ai/kubitus` is now the only
-      carrier.
+      decorative. Hermes and its successor `ai/kubitus` have since been removed;
+      there is no carrier today.
 
-- [ ] **Validate on kubitus before labelling anything else**: `cilium-dbg
+- [ ] **Validate on the next carrier before labelling anything else**: `cilium-dbg
       endpoint get <id>` must show an `l7-parser: dns` on port 53, `hubble
       observe --type l7 --protocol dns` must see the queries go through, and
       `cilium-dbg fqdn cache list` must fill up.
