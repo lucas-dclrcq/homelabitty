@@ -54,7 +54,7 @@ spec:
               readiness: *probes
 
             securityContext:
-              readOnlyRootFilesystem: true
+              readOnlyRootFilesystem: false
 
             resources:
               requests:
