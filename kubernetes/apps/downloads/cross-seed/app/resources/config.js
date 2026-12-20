@@ -1,6 +1,7 @@
 // Prowlarr indexer IDs to look for cross-seeds on
 const indexers = {
   c411: 174,
+  v3x: 242,
 };
 
 module.exports = {
