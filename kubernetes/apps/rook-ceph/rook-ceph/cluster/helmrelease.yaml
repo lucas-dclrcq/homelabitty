@@ -102,11 +102,14 @@ spec:
           limits:
             memory: 2Gi
         mon:
+          # The mon RSS grows steadily (~70-90 MiB/day) and kept crossing the old 2Gi
+          # limit until the container was OOMKilled; the mon cache budget alone is
+          # ~0.95GiB, leaving too little room for the rest of the process.
           requests:
             cpu: 50m
-            memory: 1Gi
-          limits:
             memory: 2Gi
+          limits:
+            memory: 4Gi
         osd:
           requests:
             cpu: 500m
