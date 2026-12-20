@@ -19,6 +19,8 @@ spec:
       namespace: infrastructure
     - name: envoy-gateway
       namespace: network
+    - name: pocket-id
+      namespace: security
     - name: temporal
       namespace: development
   path: ./kubernetes/apps/default/kalimba/app

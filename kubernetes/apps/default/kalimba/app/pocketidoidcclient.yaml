@@ -1,0 +1,21 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kalimba
+spec:
+  name: Kalimba
+  notes: Document synchronization
+  clientID: kalimba-frontend
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://kalimba.hoohoot.xyz
+  callbackUrls:
+    - https://kalimba.hoohoot.xyz/auth/callback
+  logoutCallbackUrls:
+    - https://kalimba.hoohoot.xyz/login
+  isPublic: true
+  pkceEnabled: true
+  secret:
+    enabled: false
