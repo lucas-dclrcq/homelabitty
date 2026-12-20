@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.0.134
-    digest: sha256:bdf3dacf1593d86a50c548f0059cb8409979000346ff47f50c8dfcbf2a26f78d
+    tag: 0.0.135
+    digest: sha256:f3cb7bd5aea2b823be090325779a255b4664d947db92feae1d9aa6f42190907b
   url: oci://ghcr.io/home-operations/charts/kritika
