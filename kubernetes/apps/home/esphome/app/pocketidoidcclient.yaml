@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: esphome
+spec:
+  name: ESPHome
+  notes: ESP device firmware dashboard
+  clientID: esphome
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://esphome.hoohoot.xyz
+  callbackUrls:
+    - https://esphome.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: esphome-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

@@ -20,6 +20,9 @@ spec:
       namespace: friends
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
+      namespace: home
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
       namespace: kopiur-system
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy

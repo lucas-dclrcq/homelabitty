@@ -14,6 +14,7 @@ spec:
       labels:
         ingress.home.arpa/gateway-internal: allow
         egress.home.arpa/postgres: allow
+        egress.home.arpa/gateway-external: allow
         egress.home.arpa/internet: allow
         egress.home.arpa/lan: allow
 
@@ -39,6 +40,22 @@ spec:
               SEMAPHORE_PORT: &port 3000
               SEMAPHORE_WEB_ROOT: "https://semaphore.hoohoot.xyz"
               SEMAPHORE_PLAYBOOK_PATH: /tmp/semaphore
+              SEMAPHORE_OIDC_PROVIDERS: |-
+                {
+                  "pocket-id": {
+                    "display_name": "SSO",
+                    "provider_url": "https://id.hoohoot.org",
+                    "client_id": "semaphore",
+                    "client_secret_file": "/secrets/pocket-id/client-secret",
+                    "redirect_url": "https://semaphore.hoohoot.xyz/api/auth/oidc/pocket-id/redirect",
+                    "scopes": ["openid", "profile", "email"],
+                    "username_claim": "preferred_username",
+                    "name_claim": "name",
+                    "email_claim": "email",
+                    "return_via_state": true,
+                    "require_verified_email": true
+                  }
+                }
               TZ: "Europe/Paris"
 
             resources:
@@ -79,3 +96,9 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp/semaphore
+      pocket-id-oidc:
+        type: secret
+        name: semaphore-pocket-id-oidc
+        globalMounts:
+          - path: /secrets/pocket-id
+            readOnly: true

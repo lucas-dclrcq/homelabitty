@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: policy-reporter
+spec:
+  name: Policy Reporter
+  notes: Cluster policy and vulnerability reports
+  clientID: policy-reporter
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://policy-reporter.hoohoot.xyz
+  callbackUrls:
+    - https://policy-reporter.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: policy-reporter-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

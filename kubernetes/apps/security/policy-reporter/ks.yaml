@@ -41,10 +41,14 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/security-policy/pocket-id
   # The PolicyReport CRDs this watches are shipped by the adapter chart.
   dependsOn:
     - name: policy-reporter-adapter
       namespace: *namespace
+    - name: pocket-id
+      namespace: security
   path: ./kubernetes/apps/security/policy-reporter/app
   prune: true
   sourceRef:
@@ -56,3 +60,4 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: policy-reporter.hoohoot.xyz

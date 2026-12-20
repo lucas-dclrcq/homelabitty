@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: semaphore
+spec:
+  name: Semaphore
+  notes: Ansible playbook runs
+  clientID: semaphore
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://semaphore.hoohoot.xyz
+  callbackUrls:
+    - https://semaphore.hoohoot.xyz/api/auth/oidc/pocket-id/redirect
+  pkceEnabled: false
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: semaphore-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

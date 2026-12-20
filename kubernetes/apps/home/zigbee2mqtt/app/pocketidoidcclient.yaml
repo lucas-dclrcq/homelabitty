@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: zigbee2mqtt
+spec:
+  name: Zigbee2MQTT
+  notes: Zigbee device management
+  clientID: zigbee2mqtt
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://zigbee2mqtt.hoohoot.xyz
+  callbackUrls:
+    - https://zigbee2mqtt.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: zigbee2mqtt-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: sure-transaction-splitter
+spec:
+  name: Receipts
+  notes: Receipt splitting for Sure
+  clientID: sure-transaction-splitter
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://receipts.hoohoot.xyz
+  callbackUrls:
+    - https://receipts.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: sure-transaction-splitter-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

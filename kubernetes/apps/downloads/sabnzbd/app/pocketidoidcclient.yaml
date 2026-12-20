@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: sabnzbd
+spec:
+  name: SABnzbd
+  notes: Usenet downloads
+  clientID: sabnzbd
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://sabnzbd.hoohoot.xyz
+  callbackUrls:
+    - https://sabnzbd.hoohoot.xyz/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: developers
+      namespace: security
+  secret:
+    name: sabnzbd-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

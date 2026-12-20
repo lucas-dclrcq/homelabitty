@@ -11,6 +11,8 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: external-secrets-stores
       namespace: external-secrets
   path: ./kubernetes/apps/development/semaphore/app

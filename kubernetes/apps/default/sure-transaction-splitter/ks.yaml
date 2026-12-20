@@ -12,7 +12,10 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
+    - ../../../../components/security-policy/pocket-id
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: external-secrets-stores
       namespace: external-secrets
     - name: crunchy-postgres-operator
@@ -32,3 +35,4 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: receipts.hoohoot.xyz

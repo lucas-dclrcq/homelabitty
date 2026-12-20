@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: temporal
+spec:
+  name: Temporal
+  notes: Workflow executions
+  clientID: temporal
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://temporal.hoohoot.xyz
+  callbackUrls:
+    - https://temporal.hoohoot.xyz/auth/sso/callback
+  pkceEnabled: false
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: temporal-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

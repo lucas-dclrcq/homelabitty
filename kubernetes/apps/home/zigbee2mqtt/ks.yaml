@@ -12,7 +12,10 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur
+    - ../../../../components/security-policy/pocket-id
   dependsOn:
+    - name: pocket-id
+      namespace: security
     - name: mosquitto
       namespace: infrastructure
     - name: external-secrets-stores
@@ -28,6 +31,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      OIDC_HOSTNAME: zigbee2mqtt.hoohoot.xyz
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_ACCESSMODES: ReadWriteMany
       KOPIUR_STORAGECLASS: ceph-filesystem

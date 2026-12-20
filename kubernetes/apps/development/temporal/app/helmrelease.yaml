@@ -99,6 +99,28 @@ spec:
       replicaCount: 1
       podLabels:
         ingress.home.arpa/gateway-internal: allow
+        egress.home.arpa/gateway-external: allow
+      additionalEnv:
+        - name: TEMPORAL_AUTH_ENABLED
+          value: "true"
+        - name: TEMPORAL_AUTH_LABEL
+          value: SSO
+        - name: TEMPORAL_AUTH_PROVIDER_URL
+          value: https://id.hoohoot.org
+        - name: TEMPORAL_AUTH_CALLBACK_URL
+          value: https://temporal.hoohoot.xyz/auth/sso/callback
+        - name: TEMPORAL_AUTH_SCOPES
+          value: openid,profile,email,offline_access
+        - name: TEMPORAL_AUTH_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: &oidc temporal-pocket-id-oidc
+              key: client-id
+        - name: TEMPORAL_AUTH_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: *oidc
+              key: client-secret
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
