@@ -16,6 +16,7 @@ spec:
   logoutCallbackUrls:
     - https://kubitus.hoohoot.xyz/
   pkceEnabled: true
+  skipConsent: true
   allowedUserGroups:
     - name: admins
       namespace: security

@@ -18,6 +18,7 @@ spec:
   logoutCallbackUrls:
     - https://audiobookshelf.hoohoot.org/audiobookshelf/login
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: audiobookshelf-pocket-id-oidc
     keys:

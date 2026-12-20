@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://lidarr.hoohoot.org/oauth2/callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: lidarr-oidc
     keys:

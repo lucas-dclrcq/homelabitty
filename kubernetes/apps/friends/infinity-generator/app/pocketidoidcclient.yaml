@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://infinity-generator.hoohoot.org/oauth2/callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: infinity-generator-oidc
     keys:

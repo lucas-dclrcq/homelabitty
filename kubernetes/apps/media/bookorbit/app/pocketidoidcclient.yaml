@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://bookorbit.hoohoot.org/oauth2-callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: bookorbit-pocket-id-oidc
     keys:

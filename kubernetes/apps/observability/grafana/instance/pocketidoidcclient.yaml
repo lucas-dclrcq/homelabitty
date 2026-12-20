@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://grafana.hoohoot.org/login/generic_oauth
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: grafana-oidc
     keys:

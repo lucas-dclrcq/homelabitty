@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://bazarr.hoohoot.xyz/auth/oidc/callback
   pkceEnabled: true
+  skipConsent: true
   allowedUserGroups:
     - name: developers
       namespace: security

@@ -16,6 +16,7 @@ spec:
   logoutCallbackUrls:
     - https://tasks.hoohoot.org/
   pkceEnabled: false
+  skipConsent: true
   secret:
     name: vikunja-pocket-id-oidc
     keys:

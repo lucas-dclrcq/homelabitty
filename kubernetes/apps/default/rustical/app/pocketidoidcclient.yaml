@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://rustical.hoohoot.org/frontend/login/oidc/callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: rustical-pocket-id-oidc
     keys:

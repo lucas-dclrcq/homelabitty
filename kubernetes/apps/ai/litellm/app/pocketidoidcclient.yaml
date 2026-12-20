@@ -14,6 +14,7 @@ spec:
   callbackUrls:
     - https://litellm.hoohoot.xyz/sso/callback
   pkceEnabled: true
+  skipConsent: true
   allowedUserGroups:
     - name: developers
       namespace: security

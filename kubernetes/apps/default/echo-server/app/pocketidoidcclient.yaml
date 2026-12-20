@@ -16,6 +16,7 @@ spec:
   callbackUrls:
     - https://echo-server.hoohoot.org/oauth2/callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: echo-server-oidc
     keys:

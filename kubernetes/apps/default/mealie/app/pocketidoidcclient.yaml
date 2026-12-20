@@ -15,6 +15,7 @@ spec:
     - https://recettes.hoohoot.org/login
     - https://recettes.hoohoot.org/login?direct=1
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: mealie-pocket-id-oidc
     keys:

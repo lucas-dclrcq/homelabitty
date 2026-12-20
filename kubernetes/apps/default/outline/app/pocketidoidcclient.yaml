@@ -16,6 +16,7 @@ spec:
   logoutCallbackUrls:
     - https://docs.hoohoot.org
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: outline-pocket-id-oidc
     keys:

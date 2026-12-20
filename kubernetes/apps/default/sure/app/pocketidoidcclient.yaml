@@ -13,6 +13,7 @@ spec:
   callbackUrls:
     - https://finances.hoohoot.xyz/auth/openid_connect/callback
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: sure-oidc
     keys:

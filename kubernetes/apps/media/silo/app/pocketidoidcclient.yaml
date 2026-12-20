@@ -17,6 +17,7 @@ spec:
   logoutCallbackUrls:
     - https://silo.hoohoot.org/login
   pkceEnabled: true
+  skipConsent: true
   secret:
     name: silo-pocket-id-oidc
     keys:

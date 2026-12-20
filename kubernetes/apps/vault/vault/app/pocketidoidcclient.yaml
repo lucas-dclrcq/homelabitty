@@ -16,6 +16,7 @@ spec:
     - https://vault.hoohoot.xyz/oidc/callback
     - http://localhost:8250/oidc/callback
   pkceEnabled: true
+  skipConsent: true
   allowedUserGroups:
     - name: admins
       namespace: security
