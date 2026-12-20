@@ -102,11 +102,16 @@ spec:
           limits:
             memory: 2Gi
         mon:
+          # ceph-mon v20.2.4 RSS grows steadily (~60 MiB/day) while its cache budget
+          # stays fixed at ~973 MiB (default mon_memory_target 1Gi), so the old 2Gi
+          # limit was crossed after a few weeks and the mon was OOMKilled. The extra
+          # headroom is margin only; the mon logs `_set_new_cache_sizes
+          # cache_size:~1020054731` regardless of the limit.
           requests:
             cpu: 50m
-            memory: 1Gi
-          limits:
             memory: 2Gi
+          limits:
+            memory: 4Gi
         osd:
           requests:
             cpu: 500m
