@@ -1,0 +1,22 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mealie
+spec:
+  name: Mealie
+  notes: Recipe manager
+  clientID: mealie
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://recettes.hoohoot.org
+  callbackUrls:
+    - https://recettes.hoohoot.org/login
+    - https://recettes.hoohoot.org/login?direct=1
+  pkceEnabled: true
+  secret:
+    name: mealie-pocket-id-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret

@@ -13,8 +13,8 @@ spec:
   components:
     - ../../../../components/kopiur
   dependsOn:
-    - name: external-secrets-stores
-      namespace: external-secrets
+    - name: pocket-id
+      namespace: security
   interval: 30m
   timeout: 5m
   path: "./kubernetes/apps/default/mealie/app"

@@ -33,10 +33,27 @@ spec:
               repository: ghcr.io/mealie-recipes/mealie
               tag: v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
             env:
+              ALLOW_PASSWORD_LOGIN: "false"
               BASE_URL: https://recettes.hoohoot.org
-            envFrom:
-              - secretRef:
-                  name: mealie-secret
+              OIDC_ADMIN_GROUP: admins
+              OIDC_AUTH_ENABLED: "true"
+              OIDC_AUTO_REDIRECT: "false"
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: &oidc mealie-pocket-id-oidc
+                    key: client-id
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: *oidc
+                    key: client-secret
+              OIDC_CONFIGURATION_URL: https://id.hoohoot.org/.well-known/openid-configuration
+              OIDC_GROUPS_CLAIM: groups
+              OIDC_REMEMBER_ME: "true"
+              OIDC_REQUIRES_EMAIL_VERIFICATION: "false"
+              OIDC_SIGNUP_ENABLED: "true"
+              OIDC_USER_CLAIM: preferred_username
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
