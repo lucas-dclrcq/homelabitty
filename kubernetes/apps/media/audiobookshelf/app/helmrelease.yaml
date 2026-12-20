@@ -54,7 +54,9 @@ spec:
               readiness: *probes
 
             securityContext:
-              readOnlyRootFilesystem: true
+              # v3.0.0 rewrites its embedded Next.js client under
+              # /app/client-react/.next at startup, so the image filesystem must be writable.
+              readOnlyRootFilesystem: false
 
             resources:
               requests:
