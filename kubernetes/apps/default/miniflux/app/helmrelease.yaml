@@ -34,7 +34,7 @@ spec:
           main:
             image:
               repository: ghcr.io/miniflux/miniflux
-              tag: 2.3.6
+              tag: 2.3.7@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a
             env:
               BASE_URL: "https://miniflux.hoohoot.org"
               CREATE_ADMIN: "0"
