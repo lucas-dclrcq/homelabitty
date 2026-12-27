@@ -13,6 +13,6 @@ spec:
     - deepseek-flash
     - openrouter-deepseek-flash
     - voyage-code-4
-  maxBudget: "10"
+  maxBudget: "20"
   budgetDuration: 30d
   maxParallelRequests: 4
