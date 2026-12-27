@@ -8,7 +8,7 @@ spec:
     Fetch one revision of a Git repository into a directory. Credentials come
     from the Pipelines-as-Code basic-auth secret ({{ git_auth_secret }})
     mounted as a workspace, whose path is passed as basic-auth-path.
-  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:b16070ea8c32ec0059f729a9951fbfe0377db4666ffcb6958eafb6b9741c5d39
   params:
     - name: url
       description: Nothing is cloned when empty.

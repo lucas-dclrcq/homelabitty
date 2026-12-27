@@ -7,7 +7,7 @@ spec:
   description: >-
     Put a static cocogitto binary in bin-dir, shared with the following steps
     through /tekton/home, so they can run cog from any image.
-  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:7154a5197902e106c298da92907693aa61ca21b632dc4f824098782a64df0741
+  image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:b16070ea8c32ec0059f729a9951fbfe0377db4666ffcb6958eafb6b9741c5d39
   params:
     - name: bin-dir
       type: string
