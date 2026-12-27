@@ -13,6 +13,7 @@ spec:
   launchUrl: https://bookorbit.hoohoot.org
   callbackUrls:
     - https://bookorbit.hoohoot.org/oauth2-callback
+    - bookorbit://oauth2-callback
   pkceEnabled: true
   skipConsent: true
   secret:
