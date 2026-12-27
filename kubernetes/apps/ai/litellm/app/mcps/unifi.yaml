@@ -9,7 +9,7 @@ spec:
   alias: unifi
   transport: http
   workload:
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.60.0@sha256:e8ecc9d87961b3a5d2a824c9242a36a0eb4ee60a6839d798e1badf11d4c0e974
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.64.0@sha256:295d69498b200615f5516ba97eb81ebe51ac25ed9ba07c9b915d0aab8e3963cf
     port: 3000
     path: /mcp
     automountServiceAccountToken: false
