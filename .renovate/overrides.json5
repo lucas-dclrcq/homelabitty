@@ -9,12 +9,11 @@
       versioning: "regex:^ig-v(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$",
     },
     {
-      // Since Silo-Server/silo-server#3319 the build-N tags carry the omnibus
-      // image (s6-overlay, bundled PostgreSQL/Redis, needs root), which cannot
-      // run under this deployment's runAsUser/readOnlyRootFilesystem. The base
-      // image we run is published only as <sha>-base, which renovate has no
-      // version ordering for, so bump silo by hand.
-      description: "Pin silo-server: only <sha>-base tags are usable, bump manually",
+      // The build-N tags carry the omnibus image (s6-overlay, bundled
+      // PostgreSQL/Redis), which we start with the silo entrypoint to stay
+      // non-root. Builds land several times a day and bring one-way database
+      // migrations, so bump silo by hand after reviewing the changes.
+      description: "Pin silo-server: review migrations and bump manually",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
       enabled: false,
