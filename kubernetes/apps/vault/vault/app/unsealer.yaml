@@ -27,7 +27,7 @@ spec:
         fsGroup: 1500
       containers:
         - name: unsealer
-          image: docker.io/hashicorp/vault:2.2.2
+          image: docker.io/hashicorp/vault:2.2.3@sha256:df86384e9c87a4b5fdabfd7440a2f00ca5689cbc78742278d53900dec781bf0f
           env:
             - name: REPLICAS
               value: "3"
