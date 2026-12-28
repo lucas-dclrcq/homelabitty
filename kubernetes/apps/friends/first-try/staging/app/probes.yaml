@@ -12,7 +12,8 @@ spec:
   targets:
     staticConfig:
       static:
-        - "https://staging.first-try.app"
+        # Answers 200 only when the API reaches its database; the home page is a static file.
+        - "https://staging.first-try.app/health/ready"
         - "https://auth.staging.first-try.app/realms/first-try"
   metricRelabelings:
     - targetLabel: service
