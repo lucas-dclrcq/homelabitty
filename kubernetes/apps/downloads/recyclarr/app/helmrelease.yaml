@@ -24,6 +24,24 @@ spec:
     apiKey:
       existingSecret: recyclarr-secret
       existingSecretKey: RECYCLARR_API_KEY
+    auth:
+      oidc:
+        issuer: https://id.hoohoot.org
+        clientId:
+          existingSecret: recyclarr-oidc
+          existingSecretKey: client-id
+        clientSecret:
+          existingSecret: recyclarr-oidc
+          existingSecretKey: client-secret
+        redirectUrl: https://recyclarr.hoohoot.xyz/auth/oidc/callback
+        autoRedirect: true
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: internal
+          namespace: network
+      hostnames:
+        - recyclarr.hoohoot.xyz
     configs:
       existingConfigMap: recyclarr-configmap
     env:
@@ -40,6 +58,8 @@ spec:
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     podLabels:
+      ingress.home.arpa/gateway-internal: allow
+      egress.home.arpa/gateway-external: allow
       egress.home.arpa/internet: allow
       egress.home.arpa/sonarr: allow
       egress.home.arpa/radarr: allow

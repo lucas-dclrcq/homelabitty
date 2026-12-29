@@ -15,6 +15,10 @@ spec:
   dependsOn:
     - name: external-secrets-stores
       namespace: external-secrets
+    - name: pocket-id
+      namespace: security
+    - name: envoy-gateway
+      namespace: network
   path: ./kubernetes/apps/downloads/recyclarr/app
   prune: true
   sourceRef:

@@ -1,0 +1,25 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: recyclarr
+spec:
+  name: Recyclarr
+  notes: TRaSH guides sync for Sonarr and Radarr
+  clientID: recyclarr
+  instanceSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  launchUrl: https://recyclarr.hoohoot.xyz
+  callbackUrls:
+    - https://recyclarr.hoohoot.xyz/auth/oidc/callback
+  pkceEnabled: false
+  skipConsent: true
+  allowedUserGroups:
+    - name: admins
+      namespace: security
+  secret:
+    name: recyclarr-oidc
+    keys:
+      clientID: client-id
+      clientSecret: client-secret
