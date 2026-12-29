@@ -24,5 +24,10 @@
       matchPackageNames: ["ghcr.io/renovatebot/renovate"],
       schedule: ["on monday"],
     },
+    {
+      description: "Skip Ansible Galaxy collections: a Galaxy outage aborts the whole run",
+      matchDatasources: ["galaxy-collection"],
+      enabled: false,
+    },
   ],
 }
