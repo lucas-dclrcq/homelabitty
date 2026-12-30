@@ -36,7 +36,7 @@ spec:
           storage-migrate:
             image: &image
               repository: docker.io/rustmailer/bichon
-              tag: &tag 2.4.10@sha256:0ff34c432c43ead9b5aed9dbe783c409606bc2d2ba8c1066c2715ef60ac566f8
+              tag: &tag 2.5.0@sha256:b2c6dbba816d473f0be05dc7ad4804b7186e2f90274f9a8683395ae1bd02fa26
 
             command:
               - /bin/sh
