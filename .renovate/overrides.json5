@@ -9,14 +9,14 @@
       versioning: "regex:^ig-v(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$",
     },
     {
-      // The build-N tags carry the omnibus image (s6-overlay, bundled
-      // PostgreSQL/Redis), which we start with the silo entrypoint to stay
-      // non-root. Builds land several times a day and bring one-way database
-      // migrations, so bump silo by hand after reviewing the changes.
-      description: "Pin silo-server: review migrations and bump manually",
+      // The registry also carries build-N and commit tags, some of which
+      // parse as versions. Releases bring one-way database migrations, so
+      // these updates are never auto-merged.
+      description: "Track silo-server versioned releases only",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
-      enabled: false,
+      allowedVersions: "/^\\d+\\.\\d+\\.\\d+$/",
+      automerge: false,
     },
     {
       description: "Limit renovate image updates to once per week",
