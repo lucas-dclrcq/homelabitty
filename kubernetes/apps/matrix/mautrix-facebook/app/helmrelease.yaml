@@ -32,7 +32,7 @@ spec:
           main:
             image:
               repository: dock.mau.dev/mautrix/meta
-              tag: v26.08.1
+              tag: v26.12@sha256:5a996399df188c6e5cf3a1c9c9636e488d1191f13b5eb12ed443d217bb360432
 
             env:
               TZ: "Europe/Paris"
