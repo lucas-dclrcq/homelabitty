@@ -145,6 +145,9 @@ spec:
     route:
       app:
         annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |-
+            path: /up
           homelab-manager.hoohoot.org/enabled: "true"
           homelab-manager.hoohoot.org/category: "Misc"
           homelab-manager.hoohoot.org/description: "Personal finances"

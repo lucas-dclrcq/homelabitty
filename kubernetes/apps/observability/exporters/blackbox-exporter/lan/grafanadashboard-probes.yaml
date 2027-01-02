@@ -601,7 +601,7 @@ spec:
           },
           {
             "allValue": ".*",
-            "current": { "selected": true, "text": "app-endpoint", "value": "app-endpoint" },
+            "current": { "selected": true, "text": "blackbox-exporter-lan", "value": "blackbox-exporter-lan" },
             "datasource": { "type": "prometheus", "uid": "$datasource" },
             "definition": "label_values(probe_success, service)",
             "hide": 0,

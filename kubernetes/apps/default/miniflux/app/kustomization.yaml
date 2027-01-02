@@ -9,4 +9,3 @@ resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
   - ./grafanadashboard.yaml
-  - ./probes.yaml

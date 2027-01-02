@@ -8,4 +8,3 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./grafanadashboard.yaml
-  - ./probes.yaml

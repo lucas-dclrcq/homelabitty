@@ -103,6 +103,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         hostnames:
           - "{{ .Release.Name }}.hoohoot.xyz"
         parentRefs:

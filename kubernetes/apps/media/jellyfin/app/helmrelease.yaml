@@ -114,6 +114,7 @@ spec:
     route:
       app:
         annotations:
+          gatus.home-operations.com/enabled: "true"
           homelab-manager.hoohoot.org/enabled: "true"
           homelab-manager.hoohoot.org/category: "Film & Séries"
           homelab-manager.hoohoot.org/description: "Regarder Séries & Films"

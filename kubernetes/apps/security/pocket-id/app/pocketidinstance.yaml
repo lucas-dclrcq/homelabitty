@@ -42,6 +42,8 @@ spec:
 
   route:
     enabled: true
+    annotations:
+      gatus.home-operations.com/enabled: "true"
     hostnames:
       - id.hoohoot.org
     parentRefs:

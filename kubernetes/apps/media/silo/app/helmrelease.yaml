@@ -109,6 +109,9 @@ spec:
     route:
       app:
         annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v1/health
           homelab-manager.hoohoot.org/enabled: "true"
           homelab-manager.hoohoot.org/category: "Film & Séries"
           homelab-manager.hoohoot.org/description: "Serveur multimédia — films, séries, livres audio"

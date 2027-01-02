@@ -107,6 +107,8 @@ spec:
 
     route:
       api:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         hostnames:
           - "music-api.hoohoot.org"
         parentRefs:
@@ -124,6 +126,7 @@ spec:
                     - X-Pocket-Id-Username
       main:
         annotations:
+          gatus.home-operations.com/enabled: "true"
           homelab-manager.hoohoot.org/enabled: "true"
           homelab-manager.hoohoot.org/category: "Musique"
           homelab-manager.hoohoot.org/description: "Music Player"

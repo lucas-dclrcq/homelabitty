@@ -18,4 +18,3 @@ resources:
   - ./grafanadashboard-ntp-node.yaml
   - ./grafanadashboard-victoriametrics.yaml
   - ./grafanadashboard-victoriatraces.yaml
-  - ./probes.yaml

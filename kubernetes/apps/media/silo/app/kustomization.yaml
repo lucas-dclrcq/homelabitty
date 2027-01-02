@@ -8,5 +8,4 @@ resources:
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./servicemonitor.yaml
-  - ./probes.yaml
   - ./resourceclaimtemplate.yaml

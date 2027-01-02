@@ -12,4 +12,3 @@ resources:
   - ./grafanadashboard.yaml
   - ./httproute.yaml
   - ./tcproute.yaml
-  - ./probes.yaml

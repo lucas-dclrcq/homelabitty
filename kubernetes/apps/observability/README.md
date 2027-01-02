@@ -12,6 +12,7 @@ flowchart TB
         direction LR
         k8s["kubelet · node-exporter<br/>kube-state-metrics · etcd"]
         apps["apps via ServiceMonitor<br/>PodMonitor · Probe"]
+        gatus["Gatus<br/>app endpoint checks"]
         ext["snmp-exporter · smartctl-exporter<br/>prometheus-pushgateway"]
     end
 
@@ -68,7 +69,8 @@ flowchart TB
 | `grafana`                | Dashboards + datasources (Prometheus, Alertmanager, VictoriaLogs, Tempo, Jaeger) | `grafana.hoohoot.org`         |
 | `karma`                  | Alert dashboard (reads Alertmanager)                                             | `karma.hoohoot.xyz`           |
 | `kromgo`                 | Cluster status badges (reads VictoriaMetrics)                                    | `kromgo.hoohoot.org`          |
-| `blackbox-exporter`      | External HTTP/TCP probes (`lan` and `vpn`)                                       | —                             |
+| `gatus`                  | App endpoint checks, generated from annotated HTTPRoutes by `gatus-sidecar`      | `gatus.hoohoot.xyz`           |
+| `blackbox-exporter`      | LAN device, internet and VPN probes (`lan` and `vpn`)                            | —                             |
 | `snmp-exporter`          | Network device metrics via SNMP                                                  | —                             |
 | `smartctl-exporter`      | Disk S.M.A.R.T. metrics                                                          | —                             |
 | `prometheus-pushgateway` | Receives pushed metrics                                                          | —                             |
@@ -78,6 +80,13 @@ flowchart TB
 
 ## Notes
 
+- App endpoints are checked by Gatus. An HTTPRoute opts in with the
+  `gatus.home-operations.com/enabled: "true"` annotation; `gatus-sidecar` then
+  generates an endpoint expecting a 200 on the route's **first** hostname and
+  **first** non-regex path match. Override the path (`""` for the bare host) with
+  `gatus.home-operations.com/endpoint`. Other hostnames go in
+  `gatus/app/config/config.yaml`. Endpoint names are the HTTPRoute names and must be
+  unique across namespaces. `AppEndpointDown` fires after 5 minutes of failures.
 - Grafana is exposed externally (`external` gateway) and authenticated via Authentik (OIDC).
 - `vmagent` uses `promscrape.streamParse` to limit memory usage when scraping the API server.
 - `kube-proxy` is disabled in the scrape (Cilium replaces kube-proxy).

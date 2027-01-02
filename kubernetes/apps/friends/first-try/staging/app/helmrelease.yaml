@@ -112,6 +112,10 @@ spec:
 
     route:
       web:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |-
+            path: /health/ready
         hostnames:
           - staging.first-try.app
         parentRefs:

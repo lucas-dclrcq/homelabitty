@@ -8,4 +8,3 @@ resources:
   - ./servicemonitor.yaml
   - ./grafanadashboard.yaml
   - ./ciliumnetworkpolicy.yaml
-  - ./probes.yaml

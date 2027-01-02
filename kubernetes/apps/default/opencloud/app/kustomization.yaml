@@ -7,7 +7,6 @@ resources:
   - ./externalsecret.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-  - ./probes.yaml
 configMapGenerator:
   - name: opencloud-config
     files:

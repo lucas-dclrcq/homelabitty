@@ -7,4 +7,3 @@ resources:
   - ./pocketidinstance.yaml
   - ./referencegrant.yaml
   - ./ciliumnetworkpolicy.yaml
-  - ./probes.yaml

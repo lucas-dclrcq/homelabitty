@@ -85,6 +85,8 @@ spec:
 
     route:
       app:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         hostnames:
           - "sh.hoohoot.org"
         parentRefs:

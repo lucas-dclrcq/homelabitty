@@ -10,4 +10,3 @@ resources:
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./httproute.yaml
-  - ./probes.yaml

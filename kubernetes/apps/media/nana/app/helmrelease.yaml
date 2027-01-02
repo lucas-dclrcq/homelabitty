@@ -149,6 +149,7 @@ spec:
     route:
       app:
         annotations:
+          gatus.home-operations.com/enabled: "true"
           homelab-manager.hoohoot.org/enabled: "true"
           homelab-manager.hoohoot.org/category: "Livres"
           homelab-manager.hoohoot.org/description: "Télécharger des ebooks"

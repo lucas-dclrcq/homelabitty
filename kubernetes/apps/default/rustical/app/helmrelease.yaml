@@ -78,6 +78,8 @@ spec:
             port: 4000
     route:
       app:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         hostnames:
           - "{{ .Release.Name }}.hoohoot.org"
         parentRefs:

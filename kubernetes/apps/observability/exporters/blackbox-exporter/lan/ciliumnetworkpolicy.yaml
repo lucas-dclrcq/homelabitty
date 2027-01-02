@@ -7,8 +7,7 @@
 # apps/observability/victoria-metrics-stack/app/.
 #
 # The rest of the probe set is vocabulary: /lan for truenas and the UPS, /iot
-# for robovac, /internet for 1.1.1.1 & co, /gateway-* for the cluster's own
-# hostnames. See ./helmrelease.yaml.
+# for robovac, /internet for 1.1.1.1 & co. See ./helmrelease.yaml.
 #
 # The selector is on `instance`, not `name`: the chart sets
 # app.kubernetes.io/name=prometheus-blackbox-exporter on both this deployment

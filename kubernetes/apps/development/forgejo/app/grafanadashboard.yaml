@@ -118,7 +118,7 @@ spec:
         },
         {
           "datasource": { "type": "prometheus", "uid": "$datasource" },
-          "description": "Blackbox probe success ratio for the public endpoint over the selected range.",
+          "description": "Gatus check success ratio for the public endpoint over the selected range.",
           "fieldConfig": {
             "defaults": {
               "max": 100,
@@ -145,7 +145,7 @@ spec:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "$datasource" },
-              "expr": "avg_over_time(probe_success{job=\"probe/development/forgejo\"}[$__range]) * 100",
+              "expr": "avg(avg_over_time(gatus_results_endpoint_success{name=\"forgejo\"}[$__range])) * 100",
               "instant": true,
               "legendFormat": "Availability",
               "refId": "A"
@@ -848,7 +848,7 @@ spec:
         },
         {
           "datasource": { "type": "prometheus", "uid": "$datasource" },
-          "description": "Latency of the external blackbox probe against the public endpoint.",
+          "description": "Latency of the Gatus check against the public endpoint.",
           "fieldConfig": {
             "defaults": {
               "color": { "mode": "palette-classic" },
@@ -876,15 +876,9 @@ spec:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "$datasource" },
-              "expr": "probe_duration_seconds{job=\"probe/development/forgejo\"}",
+              "expr": "max(gatus_results_duration_seconds{name=\"forgejo\"})",
               "legendFormat": "Total",
               "refId": "A"
-            },
-            {
-              "datasource": { "type": "prometheus", "uid": "$datasource" },
-              "expr": "probe_http_duration_seconds{job=\"probe/development/forgejo\"}",
-              "legendFormat": "{{phase}}",
-              "refId": "B"
             }
           ],
           "title": "External Probe Duration",

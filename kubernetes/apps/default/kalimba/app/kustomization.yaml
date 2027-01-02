@@ -7,5 +7,4 @@ resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
   - ./pocketidoidcclient.yaml
-  - ./probes.yaml
   - ./pull-externalsecret.yaml

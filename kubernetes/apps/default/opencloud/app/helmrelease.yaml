@@ -160,6 +160,10 @@ spec:
 
     route:
       opencloud:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |-
+            path: ""
         hostnames:
           - "drive.hoohoot.org"
         parentRefs:

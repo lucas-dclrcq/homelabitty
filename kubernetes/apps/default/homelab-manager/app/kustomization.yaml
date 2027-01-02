@@ -12,5 +12,4 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./podmonitor.yaml
   - ./grafanadashboard.yaml
-  - ./probes.yaml
   - ./ciliumclusterwidenetworkpolicy.yaml

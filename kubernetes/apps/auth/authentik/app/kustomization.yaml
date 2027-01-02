@@ -8,5 +8,4 @@ resources:
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
   - ./oidc-cors.yaml
-  - ./probes.yaml
   - ./ciliumclusterwidenetworkpolicy.yaml

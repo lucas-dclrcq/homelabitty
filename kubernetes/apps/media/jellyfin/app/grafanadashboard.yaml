@@ -264,7 +264,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "avg_over_time(probe_success{job=\"probe/media/jellyfin\"}[$__range]) * 100",
+              "expr": "avg(avg_over_time(gatus_results_endpoint_success{name=\"jellyfin\"}[$__range])) * 100",
               "legendFormat": "Availability",
               "refId": "A",
               "instant": true
@@ -272,7 +272,7 @@ spec:
           ],
           "title": "Availability",
           "type": "stat",
-          "description": "Blackbox probe success ratio for the public hostname over the selected range."
+          "description": "Gatus check success ratio for the public hostname over the selected range."
         },
         {
           "datasource": {
@@ -443,7 +443,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "probe_ssl_earliest_cert_expiry{job=\"probe/media/jellyfin\"} - time()",
+              "expr": "min(gatus_results_certificate_expiration_seconds{name=\"jellyfin\"})",
               "legendFormat": "Expiry",
               "refId": "A",
               "instant": true
@@ -1941,14 +1941,14 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "probe_success{job=\"probe/media/jellyfin\"}",
+              "expr": "min(gatus_results_endpoint_success{name=\"jellyfin\"})",
               "legendFormat": "Success",
               "refId": "A"
             }
           ],
           "title": "Probe result",
           "type": "timeseries",
-          "description": "Blackbox probe against the public hostname, through the external gateway."
+          "description": "Gatus check against the public hostname, through the external gateway."
         },
         {
           "datasource": {
@@ -2000,18 +2000,9 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "probe_duration_seconds{job=\"probe/media/jellyfin\"}",
+              "expr": "max(gatus_results_duration_seconds{name=\"jellyfin\"})",
               "legendFormat": "Total",
               "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "$datasource"
-              },
-              "expr": "probe_http_duration_seconds{job=\"probe/media/jellyfin\"}",
-              "legendFormat": "{{phase}}",
-              "refId": "B"
             }
           ],
           "title": "Probe duration",
@@ -2067,7 +2058,7 @@ spec:
                 "type": "prometheus",
                 "uid": "$datasource"
               },
-              "expr": "probe_ssl_earliest_cert_expiry{job=\"probe/media/jellyfin\"} - time()",
+              "expr": "min(gatus_results_certificate_expiration_seconds{name=\"jellyfin\"})",
               "legendFormat": "Remaining",
               "refId": "A"
             }

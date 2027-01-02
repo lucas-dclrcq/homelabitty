@@ -166,6 +166,10 @@ spec:
     route:
       # Only what a skater's browser and the app need: the realm's pages and endpoints and their resources.
       keycloak:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |-
+            path: /realms/first-try
         hostnames:
           - auth.staging.first-try.app
         parentRefs:

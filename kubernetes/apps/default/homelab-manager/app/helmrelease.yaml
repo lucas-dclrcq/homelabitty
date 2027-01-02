@@ -47,6 +47,8 @@ spec:
         type: ClusterIP
         port: 80
       route:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         enabled: true
         parentRefs:
           - name: external

@@ -7,7 +7,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./httproutefilter.yaml
-  - ./probes.yaml
 configMapGenerator:
   - name: searxng-configmap
     files:

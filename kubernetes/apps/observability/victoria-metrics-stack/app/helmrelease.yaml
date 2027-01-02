@@ -89,6 +89,8 @@ spec:
           limits:
             memory: 4Gi
       route:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         enabled: true
         parentRefs:
           - name: internal
@@ -148,6 +150,8 @@ spec:
         route:
           receiver: blackhole
       route:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         enabled: true
         parentRefs:
           - name: internal

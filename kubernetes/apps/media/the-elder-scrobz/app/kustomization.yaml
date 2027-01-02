@@ -7,4 +7,3 @@ resources:
   - ./oidc-externalsecret.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./probes.yaml

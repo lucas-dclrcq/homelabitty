@@ -8,5 +8,4 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
-  - ./probes.yaml
   - ./pull-externalsecret.yaml

@@ -7,5 +7,4 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
   - ./grafanadashboard.yaml
-  - ./probes.yaml
   - ./resourceclaimtemplate.yaml

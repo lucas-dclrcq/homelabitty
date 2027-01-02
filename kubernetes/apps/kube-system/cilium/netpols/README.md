@@ -156,7 +156,7 @@ operator-managed pods that cannot carry our labels with their operator
 | `egress.home.arpa/tracing`          | vtsingle :4317, VictoriaTraces OTLP gRPC receiver (+ matching ingress) (rustical, homelab-manager)                                                              |
 | `egress.home.arpa/apiserver`        | kube-apiserver (operators, patroni, controllers)                                                                                                                |
 | `egress.home.arpa/gateway-external` | external envoy pods — needed for **OIDC hairpin** (app calls `auth.<domain>` which resolves to the gateway LB) and any call to a public hostname of the cluster |
-| `egress.home.arpa/gateway-internal` | internal envoy pods — calls to internal hostnames (blackbox probes of `*.hoohoot.xyz`)                                                                          |
+| `egress.home.arpa/gateway-internal` | internal envoy pods — calls to internal hostnames (gatus checks of `*.hoohoot.xyz`)                                                                             |
 | `egress.home.arpa/sonarr`           | the Sonarr instances (`sonarr` + `sonarr-anime`) :80                                                                                                            |
 | `egress.home.arpa/radarr`           | Radarr :80                                                                                                                                                      |
 | `egress.home.arpa/lidarr`           | Lidarr :8686                                                                                                                                                    |

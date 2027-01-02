@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./servicemonitor.yaml
-  - ./probes.yaml
   - ./ciliumclusterwidenetworkpolicy.yaml
 configMapGenerator:
   - name: slskd-configmap

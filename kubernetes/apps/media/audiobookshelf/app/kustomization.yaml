@@ -5,4 +5,3 @@ kind: Kustomization
 resources:
   - ./pocketidoidcclient.yaml
   - ./helmrelease.yaml
-  - ./probes.yaml

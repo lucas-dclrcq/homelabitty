@@ -14,7 +14,6 @@ resources:
   - ./prometheusrule.yaml
   - ./vmrule-logs.yaml
   - ./grafanadashboard.yaml
-  - ./probes.yaml
 configMapGenerator:
   - name: mas-additional-config
     files:

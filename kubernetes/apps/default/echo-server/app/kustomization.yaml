@@ -7,4 +7,3 @@ resources:
   - ./helmrelease.yaml
   - ./pocketidoidcclient.yaml
   - ./securitypolicy.yaml
-  - ./probes.yaml

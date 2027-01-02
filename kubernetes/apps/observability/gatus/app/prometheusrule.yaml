@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gatus-rules
+spec:
+  groups:
+    - name: gatus
+      rules:
+        - alert: AppEndpointDown
+          expr: |-
+            gatus_results_endpoint_success == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: |-
+              The application endpoint {{ $labels.name }} is down
+        - alert: GatusDown
+          expr: |-
+            absent(gatus_results_endpoint_success{name!="home-assistant-hass"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: |-
+              Gatus reports no application endpoints, AppEndpointDown cannot fire

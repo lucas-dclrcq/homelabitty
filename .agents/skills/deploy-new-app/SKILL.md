@@ -48,7 +48,6 @@ kubernetes/apps/<namespace>/<app-name>/
     ├── ocirepository.yaml      # OCIRepository for the helm chart
     ├── helmrelease.yaml        # HelmRelease with all values
     ├── externalsecret.yaml     # (optional) ExternalSecret for secrets
-    ├── probes.yaml             # (optional) blackbox-exporter Probe
     ├── servicemonitor.yaml     # (optional) Prometheus ServiceMonitor
     ├── ciliumnetworkpolicy.yaml# (optional) CiliumNetworkPolicy
     ├── grafanadashboard.yaml   # (optional) GrafanaDashboard
@@ -180,7 +179,7 @@ spec:
                 pod:
                     labels:
                         ingress.home.arpa/gateway-external: allow # for external routes (CiliumNetworkPolicy)
-                        ingress.home.arpa/prometheus: allow # if a ServiceMonitor/Probe scrapes it
+                        ingress.home.arpa/prometheus: allow # if a ServiceMonitor scrapes it
                         egress.home.arpa/world: allow
                 containers:
                     app:
@@ -308,7 +307,6 @@ resources:
     - ./externalsecret.yaml
     - ./helmrelease.yaml
     - ./ocirepository.yaml
-    # - ./probes.yaml
     # - ./servicemonitor.yaml
     # - ./ciliumnetworkpolicy.yaml
     # - ./grafanadashboard.yaml
@@ -369,7 +367,7 @@ spec:
 
 ### 3f. Optional companion files
 
-- **probes.yaml** — blackbox-exporter `Probe` for external endpoint monitoring (see `miniflux/app/probes.yaml`).
+- **Endpoint monitoring** — no file needed: annotate the HTTPRoute with `gatus.home-operations.com/enabled: "true"` (`route.app.annotations` in app-template) and Gatus checks it for a 200. Set `gatus.home-operations.com/endpoint` to a YAML fragment such as `path: /health` to check another path (see `sure/app/helmrelease.yaml`).
 - **servicemonitor.yaml** — Prometheus `ServiceMonitor` for app metrics (see `bambuddy/app/servicemonitor.yaml`).
 - **ciliumnetworkpolicy.yaml** — explicit network policy for gateway/prometheus ingress and egress (see `bambuddy/app/ciliumnetworkpolicy.yaml`). Used when the pod-label selectors are not enough.
 - **grafanadashboard.yaml** — `GrafanaDashboard` CR importing a public dashboard JSON (see `miniflux/app/grafanadashboard.yaml`).

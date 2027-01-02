@@ -56,6 +56,8 @@ spec:
 
       route:
         main:
+          annotations:
+            gatus.home-operations.com/enabled: "true"
           enabled: true
           hostnames:
             - "sso.hoohoot.org"
